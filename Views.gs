@@ -14,6 +14,13 @@
  *   action=ping     : 비밀번호·연결 확인
  *   action=stats    : 통계 계산용 집계 데이터
  *   action=setViews : 페이지의 누적 조회수 수정 (page, views)
+ *   action=notices      : 공지 목록 (관리자용, 숨긴 공지 포함)
+ *   action=saveNotice   : 공지 등록/수정 (id 없으면 새 공지; title, body, pinned, hidden)
+ *   action=deleteNotice : 공지 삭제 (id)
+ *
+ * 동작 3 — 공지 게시판 (GET, JSONP, 누구나):
+ *   notices=1 이면 공개 공지 목록을 돌려줍니다 (고정 공지 먼저, 최신순).
+ *   공지는 통계 시트의 'notices' 탭에 저장됩니다. 연구원들은 index.html#notice 로 봅니다.
  *
  * 최초 설정:
  *   1) 이 코드를 붙여넣고 저장 → 함수 목록에서 setup 실행 → 권한 승인.
@@ -24,16 +31,21 @@
 
 // ── 설정 ────────────────────────────────────────────────
 // 조회수를 셀 수 있는 페이지 (index.html 의 data-views 값과 같아야 합니다)
-var PAGES = ['store', 'counter', 'pomodoro', 'timer', 'gpa', 'todo', 'dday', 'age', 'checkhere', 'contact', 'workshop', 'forum', 'subway', 'wordsim'];
+var PAGES = ['store', 'counter', 'pomodoro', 'timer', 'gpa', 'todo', 'dday', 'age', 'checkhere', 'contact', 'workshop', 'forum', 'subway', 'wordsim', 'notice'];
 var TZ = 'Asia/Seoul';
 var SHEET_NAME = 'events';
 var HEADERS = ['time', 'date', 'hour', 'page', 'visitor', 'new', 'device', 'browser', 'os', 'referrer', 'lang', 'country', 'region', 'city'];
 var STATS_DAYS = 400;   // 관리자 화면으로 보내는 최대 기간 (일)
 var RECENT = 200;       // 최근 방문 기록 줄 수
+var NOTICE_SHEET = 'notices';
+var NOTICE_HEADERS = ['id', 'created', 'updated', 'title', 'body', 'pinned', 'hidden'];
+var NOTICE_MAX_TITLE = 200;
+var NOTICE_MAX_BODY = 20000;
 
 // ── 엔트리 포인트 ────────────────────────────────────────
 function doGet(e) {
   var params = (e && e.parameter) || {};
+  if (params.notices) return respond(params.callback, listNotices(false));
   return respond(params.callback, handle(params));
 }
 
@@ -124,6 +136,9 @@ function handleAdmin(params) {
     if (params.action === 'ping') return { ok: true };
     if (params.action === 'stats') return stats();
     if (params.action === 'setViews') return setViews(params.page, params.views);
+    if (params.action === 'notices') return listNotices(true);
+    if (params.action === 'saveNotice') return saveNotice(params);
+    if (params.action === 'deleteNotice') return deleteNotice(params.id);
     return { ok: false, error: '알 수 없는 요청입니다.' };
   } catch (err) {
     return { ok: false, error: String(err) };
@@ -211,6 +226,92 @@ function stats() {
     recent: recent,
     sheetUrl: sheet.getParent().getUrl()
   };
+}
+
+// ── 공지 게시판 ─────────────────────────────────────────
+// 한 줄 = 공지 하나. 시각은 밀리초 숫자, 제목·본문은 '일반 텍스트' 서식이라 수식으로 바뀌지 않습니다.
+function getNoticeSheet() {
+  var ss = getSheet().getParent();
+  var sheet = ss.getSheetByName(NOTICE_SHEET);
+  if (!sheet) {
+    sheet = ss.insertSheet(NOTICE_SHEET);
+    sheet.getRange(1, 1, 1, NOTICE_HEADERS.length).setValues([NOTICE_HEADERS]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+    sheet.getRange('A:A').setNumberFormat('@');
+    sheet.getRange('D:E').setNumberFormat('@');
+  }
+  return sheet;
+}
+
+function noticeRows(sheet) {
+  var last = sheet.getLastRow();
+  return last > 1 ? sheet.getRange(2, 1, last - 1, NOTICE_HEADERS.length).getValues() : [];
+}
+
+function listNotices(includeHidden) {
+  try {
+    var list = noticeRows(getNoticeSheet())
+      .filter(function (r) { return r[0] && (includeHidden || !r[6]); })
+      .map(function (r) {
+        return {
+          id: String(r[0]), created: Number(r[1]) || 0, updated: Number(r[2]) || 0,
+          title: String(r[3]), body: String(r[4]), pinned: !!r[5], hidden: !!r[6]
+        };
+      });
+    list.sort(function (a, b) { return (b.pinned - a.pinned) || (b.created - a.created); });
+    return { ok: true, notices: list, now: Date.now() };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}
+
+function saveNotice(params) {
+  var title = String(params.title || '').trim().slice(0, NOTICE_MAX_TITLE);
+  var body = String(params.body || '').replace(/\r\n/g, '\n').trim().slice(0, NOTICE_MAX_BODY);
+  if (!title) return { ok: false, error: '제목을 입력해 주세요.' };
+  var pinned = params.pinned === '1' || params.pinned === 'true';
+  var hidden = params.hidden === '1' || params.hidden === 'true';
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(5000);
+    var sheet = getNoticeSheet();
+    var now = Date.now();
+    var id = String(params.id || '');
+    if (id) {
+      var rows = noticeRows(sheet);
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i][0]) === id) {
+          sheet.getRange(i + 2, 3, 1, 5).setValues([[now, title, body, pinned, hidden]]);
+          return { ok: true, id: id };
+        }
+      }
+      return { ok: false, error: '수정할 공지를 찾지 못했습니다. 새로고침해 주세요.' };
+    }
+    id = now.toString(36) + Math.random().toString(36).slice(2, 6);
+    sheet.appendRow([id, now, now, title, body, pinned, hidden]);
+    return { ok: true, id: id };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function deleteNotice(id) {
+  id = String(id || '');
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(5000);
+    var sheet = getNoticeSheet();
+    var rows = noticeRows(sheet);
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]) === id) {
+        sheet.deleteRow(i + 2);
+        return { ok: true };
+      }
+    }
+    return { ok: false, error: '삭제할 공지를 찾지 못했습니다.' };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ── 유틸 ────────────────────────────────────────────────

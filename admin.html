@@ -122,6 +122,25 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 18px 18px 16px; box-shadow: var(--shadow); min-width: 0;
     }
+    .nt-textarea { width: 100%; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--card); color: var(--text); font: inherit; font-size: 14px; line-height: 1.6; resize: vertical; }
+    .nt-textarea:focus { outline: none; border-color: var(--accent); }
+    .nt-opts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 4px; font-size: 13.5px; }
+    .nt-opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .nt-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    .nt-link { display: flex; gap: 8px; align-items: center; }
+    .nt-link code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12.5px; padding: 8px 10px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border); }
+    .nt-admin-list { display: flex; flex-direction: column; }
+    .nt-row { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+    .nt-row:first-child { border-top: 0; }
+    .nt-row .info { flex: 1; min-width: 0; }
+    .nt-row .t { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+    .nt-row .d { font-size: 12px; color: var(--muted); }
+    .nt-row .tag { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 4px; background: var(--accent-soft); color: var(--accent); }
+    .nt-row .tag.off { background: var(--bg); color: var(--muted); }
+    .nt-row.editing { background: var(--accent-soft); border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+    .nt-row .btn { padding: 6px 10px; font-size: 12.5px; }
     .card h2 { margin: 0 0 2px; font-size: 15px; letter-spacing: -0.01em; }
     .card .desc { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
     .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
@@ -279,6 +298,7 @@
         <button data-tab="daily">일자별</button>
         <button data-tab="apps">앱별</button>
         <button data-tab="recent">방문 기록</button>
+        <button data-tab="notice">공지</button>
         <button data-tab="manage">관리</button>
       </nav>
 
@@ -393,6 +413,37 @@
         </div>
       </div>
 
+      <!-- 공지 (index.html#notice 에 보이는 일방향 게시판) -->
+      <div data-panel="notice" hidden>
+        <div class="grid two">
+          <form class="card" id="ntForm">
+            <h2 id="ntFormTitle">새 공지 쓰기</h2>
+            <p class="desc">저장하면 연구원용 공지 페이지에 바로 올라갑니다. 주소(http…)는 자동으로 링크가 됩니다.</p>
+            <input type="text" id="ntTitle" maxlength="200" placeholder="제목" style="width:100%;" />
+            <textarea id="ntBody" rows="12" maxlength="20000" placeholder="내용" class="nt-textarea"></textarea>
+            <div class="nt-opts">
+              <label><input type="checkbox" id="ntPinned" /> 맨 위에 고정</label>
+              <label><input type="checkbox" id="ntHidden" /> 숨기기 (연구원에게 안 보임)</label>
+            </div>
+            <div class="nt-actions">
+              <button class="btn" type="button" id="ntCancel" hidden>새 글로 돌아가기</button>
+              <button class="btn primary" type="submit" id="ntSave">올리기</button>
+            </div>
+          </form>
+          <div>
+            <div class="card">
+              <h2>연구원에게 줄 링크</h2>
+              <p class="desc">이 주소를 메신저·메일로 보내면 공지 목록이 바로 열립니다.</p>
+              <div class="nt-link"><code id="ntLink">–</code><button class="btn" type="button" id="ntCopy">복사</button></div>
+            </div>
+            <div class="card mt">
+              <div class="card-head"><h2>올린 공지 <span class="muted" id="ntCount"></span></h2><button class="btn" type="button" id="ntReload">새로고침</button></div>
+              <div id="ntAdminList" class="nt-admin-list"><div class="muted">불러오는 중…</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 관리 -->
       <div data-panel="manage" hidden>
         <div class="grid two">
@@ -477,6 +528,7 @@
       checkhere: { name: 'Checkhere', icon: '🙋' },
       contact:   { name: 'Contact', icon: '✉️' },
       workshop:  { name: '본부 워크샵 설문', icon: '📝' },
+      notice:    { name: '공지사항', icon: '📢' },
       forum:     { name: 'HR 인사이트 포럼 4조', icon: '💬' },
       subway:    { name: '지하철 혼잡도', icon: '🚇' },
       wordsim:   { name: '히든 워드', icon: '🎯' },
@@ -659,7 +711,7 @@
       state.tab = tab;
       document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
       document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab; });
-      $('filters').hidden = tab === 'manage' || tab === 'recent';
+      $('filters').hidden = tab === 'manage' || tab === 'recent' || tab === 'notice';
       setItem('sessionStorage', 'happs_admin_tab', tab);
       render();
     }
@@ -667,7 +719,7 @@
     /* ============ 렌더링 ============ */
     function render() {
       if (!state.data) return;
-      ({ overview: renderOverview, daily: renderDaily, apps: renderApps, recent: renderRecent, manage: renderManage })[state.tab]();
+      ({ overview: renderOverview, daily: renderDaily, apps: renderApps, recent: renderRecent, manage: renderManage, notice: renderNotice })[state.tab]();
     }
 
     function rangeLabel() {
@@ -1011,6 +1063,103 @@
         check('조회수', VIEWS_ENDPOINT), check('Checkhere', CHECKHERE_ENDPOINT), check('Contact', CONTACT_ENDPOINT),
       ]);
       $('healthInfo').innerHTML = results.join(' &nbsp; ');
+    });
+
+    /* ============ 공지 ============ */
+    const nt = { list: null, editId: null, loading: false };
+    const ntDate = (ms) => new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    $('ntLink').textContent = new URL('./#notice', location.href).href;
+
+    function renderNotice() {
+      if (!nt.list) { ntLoad(); return; }
+      $('ntCount').textContent = `${nt.list.length}건`;
+      $('ntAdminList').innerHTML = nt.list.length ? nt.list.map((n) => `
+        <div class="nt-row${n.id === nt.editId ? ' editing' : ''}">
+          <div class="info">
+            <div class="t">${n.pinned ? '<span class="tag">고정</span>' : ''}${n.hidden ? '<span class="tag off">숨김</span>' : ''}${esc(n.title)}</div>
+            <div class="d">${ntDate(n.created)}${n.updated - n.created > 60e3 ? ` · 수정 ${ntDate(n.updated)}` : ''}</div>
+          </div>
+          <button class="btn" type="button" data-nt-edit="${esc(n.id)}">수정</button>
+          <button class="btn" type="button" data-nt-del="${esc(n.id)}">삭제</button>
+        </div>`).join('') : '<div class="muted">아직 올린 공지가 없습니다.</div>';
+    }
+
+    async function ntLoad() {
+      if (nt.loading) return;
+      nt.loading = true;
+      $('ntReload').disabled = true;
+      try {
+        const res = await api('notices');
+        if (!res.ok) throw new Error(res.error || '알 수 없는 오류');
+        nt.list = res.notices;
+        renderNotice();
+      } catch (err) {
+        $('ntAdminList').innerHTML = `<div class="muted">불러오지 못했습니다: ${esc(err.message)}<br />Views.gs 를 새 버전으로 배포했는지 확인해 주세요.</div>`;
+      } finally {
+        nt.loading = false;
+        $('ntReload').disabled = false;
+      }
+    }
+
+    function ntEdit(n) {
+      nt.editId = n ? n.id : null;
+      $('ntTitle').value = n ? n.title : '';
+      $('ntBody').value = n ? n.body : '';
+      $('ntPinned').checked = !!(n && n.pinned);
+      $('ntHidden').checked = !!(n && n.hidden);
+      $('ntFormTitle').textContent = n ? '공지 수정' : '새 공지 쓰기';
+      $('ntSave').textContent = n ? '수정 저장' : '올리기';
+      $('ntCancel').hidden = !n;
+      renderNotice();
+      if (n) { $('ntForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('ntTitle').focus(); }
+    }
+
+    $('ntForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = $('ntTitle').value.trim();
+      if (!title) { toast('제목을 입력해 주세요.'); $('ntTitle').focus(); return; }
+      const editing = nt.editId;
+      $('ntSave').disabled = true;
+      try {
+        const res = await api('saveNotice', {
+          id: editing || '', title, body: $('ntBody').value,
+          pinned: $('ntPinned').checked ? '1' : '', hidden: $('ntHidden').checked ? '1' : '',
+        });
+        if (!res.ok) throw new Error(res.error);
+        toast(editing ? '수정했습니다.' : '공지를 올렸습니다.');
+        nt.list = null;
+        ntEdit(null);
+      } catch (err) {
+        toast('저장 실패: ' + err.message);
+      } finally {
+        $('ntSave').disabled = false;
+      }
+    });
+    $('ntCancel').addEventListener('click', () => ntEdit(null));
+    $('ntReload').addEventListener('click', () => { nt.list = null; ntLoad(); });
+    $('ntCopy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('ntLink').textContent); toast('링크를 복사했습니다.'); }
+      catch (e) { toast('복사하지 못했습니다. 주소를 직접 선택해 복사해 주세요.'); }
+    });
+    $('ntAdminList').addEventListener('click', async (e) => {
+      const edit = e.target.closest('[data-nt-edit]');
+      const del = e.target.closest('[data-nt-del]');
+      if (edit) { ntEdit(nt.list.find((n) => n.id === edit.dataset.ntEdit)); return; }
+      if (!del) return;
+      const n = nt.list.find((x) => x.id === del.dataset.ntDel);
+      if (!n || !confirm(`'${n.title}' 공지를 삭제할까요? 되돌릴 수 없습니다.\n(잠시 내리려면 '숨기기'를 쓰세요.)`)) return;
+      del.disabled = true;
+      try {
+        const res = await api('deleteNotice', { id: n.id });
+        if (!res.ok) throw new Error(res.error);
+        toast('삭제했습니다.');
+        if (nt.editId === n.id) ntEdit(null);
+        nt.list = null;
+        ntLoad();
+      } catch (err) {
+        toast('삭제 실패: ' + err.message);
+        del.disabled = false;
+      }
     });
 
     /* ============ 내보내기 ============ */

@@ -975,6 +975,39 @@
       .sb-chart { height: 130px; gap: 1px; }
       .sb-chart-board { gap: 2px; }
     }
+
+    /* ===== 공지 게시판 ===== */
+    .nt { max-width: 760px; }
+    .nt .app-header p { word-break: keep-all; }
+    .nt-tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: #2f7d5b;
+      background: color-mix(in srgb, #2f7d5b 12%, transparent); padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .nt-bar { display: flex; gap: 10px; align-items: center; margin: 0 0 14px; }
+    .nt-bar input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
+    .nt-bar input:focus { outline: none; border-color: var(--accent); }
+    .nt-bar button { flex-shrink: 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--card); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+    .nt-bar button:hover { border-color: var(--accent); color: var(--accent); }
+    .nt-list { display: flex; flex-direction: column; gap: 10px; }
+    .nt-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .nt-item.pinned { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+    .nt-sum { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 15px 18px; background: none; border: 0;
+      text-align: left; color: inherit; font: inherit; cursor: pointer; }
+    .nt-sum:hover .nt-title { color: var(--accent); }
+    .nt-main { flex: 1; min-width: 0; }
+    .nt-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+    .nt-meta { margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+    .nt-badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 6px;
+      margin-right: 6px; vertical-align: 2px; }
+    .nt-badge.pin { color: var(--accent); background: var(--accent-soft); }
+    .nt-badge.new { color: #fff; background: #e5484d; }
+    .nt-chev { flex-shrink: 0; margin-top: 4px; color: var(--muted); transition: transform 0.2s; }
+    .nt-item.open .nt-chev { transform: rotate(180deg); }
+    .nt-body { display: none; margin: 0 18px; padding: 14px 0 18px; border-top: 1px solid var(--border);
+      font-size: 15px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .nt-item.open .nt-body { display: block; }
+    .nt-body a { color: var(--accent); }
+    .nt-state { padding: 40px 10px; text-align: center; color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
@@ -1008,7 +1041,7 @@
         <button class="cat-tab" type="button" role="tab" data-cat="utilities" aria-selected="false">Utilities <span class="cat-n">5</span></button>
         <button class="cat-tab" type="button" role="tab" data-cat="lifestyle" aria-selected="false">Lifestyle <span class="cat-n">1</span></button>
         <button class="cat-tab" type="button" role="tab" data-cat="game" aria-selected="false">Games <span class="cat-n">1</span></button>
-        <button class="cat-tab" type="button" role="tab" data-cat="info" aria-selected="false">Information Desk <span class="cat-n">1</span></button>
+        <button class="cat-tab" type="button" role="tab" data-cat="info" aria-selected="false">Information Desk <span class="cat-n">2</span></button>
       </div>
 
       <!-- 카테고리별 앱 목록. 새 앱은 알맞은 카테고리의 app-grid 안에 카드를 넣으세요.
@@ -1225,7 +1258,7 @@
       </div>
 
       <div class="cat-section" data-cat="info">
-        <div class="section-title">Information Desk <span class="cat-desc">문의와 연락 창구</span></div>
+        <div class="section-title">Information Desk <span class="cat-desc">공지·문의와 연락 창구</span></div>
         <div class="app-grid">
             <a class="app available" href="#contact"
                data-name="Contact 문의 컨택트 연락 이메일 email 멘토링 강의 강연 그룹클래스 information desk">
@@ -1240,6 +1273,21 @@
               <div class="app-action">
                 <span class="pill">열기</span>
                 <span class="card-views" data-card-views="contact">조회수 <strong>–</strong></span>
+              </div>
+            </a>
+            <a class="app available" href="#notice"
+               data-name="공지사항 공지 notice 게시판 알림 연구원 소식 안내 information desk">
+              <div class="app-top">
+                <div class="app-icon" style="background:#e8f6ef;">📢</div>
+                <div>
+                  <p class="app-name">공지사항</p>
+                  <div class="app-cat">연구원 공지 게시판</div>
+                </div>
+              </div>
+              <p class="app-desc">연구원분들께 전하는 공지와 안내를 한곳에서 확인할 수 있습니다.</p>
+              <div class="app-action">
+                <span class="pill">열기</span>
+                <span class="card-views" data-card-views="notice">조회수 <strong>–</strong></span>
               </div>
             </a>
         </div>
@@ -1795,6 +1843,30 @@
       </div>
     </section>
 
+    <!-- ============ 공지사항 (일방향 게시판, 글은 admin.html 에서 작성) ============ -->
+    <section id="view-notice" class="nt" hidden>
+      <button class="back" data-nav="#store">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        앱 목록
+      </button>
+
+      <header class="app-header">
+        <span class="nt-tag">NOTICE</span>
+        <h1>공지사항</h1>
+        <p>연구원분들께 전하는 공지와 안내입니다. 제목을 누르면 내용이 펼쳐집니다.</p>
+        <div class="views" data-views="notice">조회수 <strong>–</strong></div>
+      </header>
+
+      <div class="nt-bar">
+        <input id="ntSearch" type="search" placeholder="제목·내용 검색" aria-label="공지 검색" />
+        <button id="ntRefresh" type="button">새로고침</button>
+      </div>
+      <div class="nt-list" id="ntList"><div class="nt-state">불러오는 중…</div></div>
+    </section>
+
     <!-- ============ 본부 워크샵 설문: 비밀번호 화면 ============ -->
     <section id="view-workshop-lock" class="ws-lock" hidden>
       <button class="back" data-nav="#store">
@@ -2201,6 +2273,7 @@
       forum: document.getElementById('view-forum'),
       subway: document.getElementById('view-subway'),
       wordsim: document.getElementById('view-wordsim'),
+      notice: document.getElementById('view-notice'),
       'workshop-lock': document.getElementById('view-workshop-lock'),
     };
 
@@ -2235,6 +2308,7 @@
       countView(target);
       if (target === 'subway') sbOpen();
       if (target === 'wordsim') hwOpen();
+      if (target === 'notice') ntOpen();
     }
 
     const wsLockForm = document.getElementById('wsLockForm');
@@ -2367,6 +2441,99 @@
       return info;
     }
     window.addEventListener('hashchange', route);
+
+    /* ============ 공지사항 ============
+       공지는 Views.gs 웹앱(VIEWS_ENDPOINT)의 notices=1 로 받아 옵니다 (읽기 전용).
+       글쓰기·수정·삭제는 admin.html 의 '공지' 탭에서 합니다.
+       마지막으로 받은 목록은 이 브라우저에 저장해 두었다가, 다음에 열 때 먼저 보여 줍니다. */
+    const NT_CACHE = 'happs_notices_v1';
+    const NT_NEW_DAYS = 3;   // 올린 지 이 기간 안의 공지에 NEW 표시
+    const ntList = document.getElementById('ntList');
+    const ntSearch = document.getElementById('ntSearch');
+    let ntData = null;
+    let ntOpenId = null;
+    let ntLoading = false;
+
+    const ntEsc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // 본문은 글자 그대로 보여 주고, http(s) 주소만 링크로 바꿉니다.
+    const ntLinkify = (t) => ntEsc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g,
+      (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+    const ntDate = (ms) => new Date(ms).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+
+    function ntRender() {
+      if (!ntData) return;
+      const q = ntSearch.value.trim().toLowerCase();
+      const list = ntData.filter((n) => !q || (n.title + '\n' + n.body).toLowerCase().includes(q));
+      if (!list.length) {
+        ntList.innerHTML = `<div class="nt-state">${q ? '검색 결과가 없습니다.' : '아직 올라온 공지가 없습니다.'}</div>`;
+        return;
+      }
+      const now = Date.now();
+      ntList.innerHTML = list.map((n) => {
+        const isNew = now - n.created < NT_NEW_DAYS * 864e5;
+        const edited = n.updated - n.created > 60e3 ? ' · 수정됨' : '';
+        return `<article class="nt-item${n.pinned ? ' pinned' : ''}${n.id === ntOpenId ? ' open' : ''}" data-id="${ntEsc(n.id)}">
+          <button class="nt-sum" type="button" aria-expanded="${n.id === ntOpenId}">
+            <div class="nt-main">
+              <div class="nt-title">${n.pinned ? '<span class="nt-badge pin">고정</span>' : ''}${isNew ? '<span class="nt-badge new">NEW</span>' : ''}${ntEsc(n.title)}</div>
+              <div class="nt-meta">${ntDate(n.created)}${edited}</div>
+            </div>
+            <svg class="nt-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="nt-body">${n.body ? ntLinkify(n.body) : '<span style="color:var(--muted)">(내용 없음)</span>'}</div>
+        </article>`;
+      }).join('');
+    }
+
+    function ntOpen() {
+      if (!ntData) {
+        try { const c = JSON.parse(localStorage.getItem(NT_CACHE) || 'null'); if (Array.isArray(c)) ntData = c; } catch (e) {}
+        // 처음 열 때는 가장 위(고정 또는 최신) 공지를 펼쳐 둡니다.
+        if (ntData && ntData.length && ntOpenId === null) ntOpenId = ntData[0].id;
+        ntRender();
+      }
+      ntFetch();
+    }
+
+    function ntFetch() {
+      if (ntLoading) return;
+      if (!VIEWS_ENDPOINT) { ntList.innerHTML = '<div class="nt-state">공지 서버가 설정되지 않았습니다.</div>'; return; }
+      ntLoading = true;
+      const cb = 'ntcb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+      const s = document.createElement('script');
+      const timer = setTimeout(() => done(null), 15000);
+      function done(res) {
+        clearTimeout(timer);
+        ntLoading = false;
+        try { delete window[cb]; } catch (e) {}
+        if (s.parentNode) s.parentNode.removeChild(s);
+        if (!res || !res.ok) {
+          if (!ntData) ntList.innerHTML = '<div class="nt-state">공지를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
+          else showToast('최신 공지를 불러오지 못해 저장된 목록을 보여 드립니다.');
+          return;
+        }
+        ntData = res.notices || [];
+        if (ntOpenId === null && ntData.length) ntOpenId = ntData[0].id;
+        try { localStorage.setItem(NT_CACHE, JSON.stringify(ntData)); } catch (e) {}
+        ntRender();
+      }
+      window[cb] = done;
+      s.onerror = () => done(null);
+      s.src = VIEWS_ENDPOINT + '?notices=1&callback=' + cb;
+      document.body.appendChild(s);
+    }
+
+    ntList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.nt-sum');
+      if (!btn) return;
+      const item = btn.closest('.nt-item');
+      const open = !item.classList.contains('open');
+      item.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open);
+      ntOpenId = open ? item.dataset.id : null;
+    });
+    ntSearch.addEventListener('input', ntRender);
+    document.getElementById('ntRefresh').addEventListener('click', ntFetch);
 
     // 뒤로가기 버튼 (해시 이동)
     document.querySelectorAll('[data-nav]').forEach((btn) => {
