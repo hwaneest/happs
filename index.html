@@ -2140,8 +2140,16 @@
             <li>유사도는 -100~100 사이 값이고, 높을수록 정답과 뜻이나 쓰임새가 가깝습니다. 정답은 100입니다.</li>
             <li>순위는 정답과 가장 가까운 단어 1,000개 안에서 몇 번째인지입니다. 1위가 정답 바로 옆 단어예요.</li>
             <li>조사·어미를 붙이지 말고 기본형으로 넣어 주세요 (사과를 → 사과, 먹었다 → 먹다). 명사와 동사·형용사 기본형 약 4만 개를 알아듣습니다.</li>
-            <li>유사도는 인공지능 단어 벡터로 계산합니다. 웹 문서와 위키백과의 방대한 한국어 텍스트에서 단어가 함께 쓰이는 맥락을 학습한 값이라, 뜻이 반대여도 같은 맥락에 자주 나오면 가깝게 나올 수 있어요.
-              (<a href="https://fasttext.cc/docs/en/crawl-vectors.html" target="_blank" rel="noopener">fastText 한국어 벡터</a>, CC BY-SA 3.0)</li>
+            <li>유사도는 방대한 텍스트를 학습한 AI가 두 단어를 아래 세 기준으로 따로 분석한 뒤 합친 값입니다.
+              <ul>
+                <li><b>의미적 거리</b>: 두 단어의 사전적 정의와 개념적 특징이 얼마나 겹치는지 봅니다.</li>
+                <li><b>문맥적 공생</b>: 두 단어가 같은 문장이나 비슷한 맥락에 얼마나 자주 함께 나오는지 봅니다.</li>
+                <li><b>관계적 구조</b>: ‘~의 일종’, ‘~의 부분’, ‘~에 쓰임’처럼 두 단어가 어떤 관계로 이어지는지 보고 유사성을 추론합니다.</li>
+              </ul>
+              그래서 뜻이 반대인 말(여름·겨울)이나 짝을 이루는 말(의사·병원)도 가깝게 나올 수 있어요.
+              (자료: <a href="https://kaikki.org/dictionary/Korean/" target="_blank" rel="noopener">위키낱말사전</a> CC BY-SA 4.0,
+              <a href="https://fasttext.cc/docs/en/crawl-vectors.html" target="_blank" rel="noopener">fastText 한국어 벡터</a> CC BY-SA 3.0,
+              <a href="https://github.com/commonsense/conceptnet-numberbatch" target="_blank" rel="noopener">ConceptNet Numberbatch</a> CC BY-SA 4.0)</li>
           </ul>
         </details>
       </div>
@@ -4406,7 +4414,7 @@
     /* ============ 히든 워드 (단어 유사도 게임) ============ */
     // 자료: data/wordsim/ (scripts/build-wordsim-data.py 로 만듭니다)
     //  - vocab.txt: 추측할 수 있는 단어 (한 줄에 하나)
-    //  - p/NNN.bin: 문제 NNN번의 유사도 (Int16, 코사인 유사도 × 10000, vocab.txt 순서. 정답은 10000)
+    //  - p/NNN.bin: 문제 NNN번의 유사도 (Int16, 의미적 거리·문맥적 공생·관계적 구조를 합친 유사도 × 10000, vocab.txt 순서. 정답은 10000)
     const HW_DIR = 'data/wordsim/';
     const HW_TOP = 1000;          // 순위를 보여 주는 범위
     const hwEl = (id) => document.getElementById(id);

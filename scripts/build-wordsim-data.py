@@ -1,21 +1,35 @@
 #!/usr/bin/env python3
 """히든 워드 게임(#wordsim)이 읽는 data/wordsim/ 자료를 만듭니다.
 
-유사도는 Facebook AI가 공개한 fastText 한국어 단어 벡터(cc.ko.300)로 계산합니다.
-Common Crawl(웹 문서)과 위키백과의 거대한 한국어 텍스트에서 단어가 함께 쓰이는 맥락을 학습한
-300차원 벡터라, 뜻이 가깝거나 같은 맥락에 자주 나오는 단어일수록 유사도가 높게 나옵니다.
-  https://fasttext.cc/docs/en/crawl-vectors.html  (CC BY-SA 3.0)
+유사도는 한 가지 벡터의 코사인 유사도가 아니라, 두 단어를 세 기준으로 따로 재서 합친 값입니다.
+  ① 의미적 거리   두 단어의 사전 뜻풀이가 얼마나 겹치는지
+                  위키낱말사전(Wiktionary) 한국어 표제어의 뜻풀이를 문장 임베딩 모델로 비교합니다.
+                  https://kaikki.org/dictionary/Korean/  (CC BY-SA 4.0)
+                  모델 sentence-transformers/all-mpnet-base-v2 (Apache-2.0)
+  ② 문맥적 공생   두 단어가 같은 문장·비슷한 맥락에 얼마나 자주 함께 나오는지
+                  웹 문서와 위키백과로 학습한 fastText 한국어 단어 벡터(cc.ko.300)
+                  https://fasttext.cc/docs/en/crawl-vectors.html  (CC BY-SA 3.0)
+  ③ 관계적 구조   두 단어가 '~의 일종', '~의 부분', '~에 쓰임', '반의어' 같은 관계로 어떻게 이어지는지
+                  ConceptNet 지식 그래프의 관계를 담은 Numberbatch 벡터
+                  https://github.com/commonsense/conceptnet-numberbatch  (CC BY-SA 4.0)
+
+기준마다 정답과 모든 단어의 유사도를 구해 표준 점수(z)로 바꾸고 WEIGHTS 비율로 평균합니다.
+어떤 기준에 자료가 없는 단어는 나머지 기준 평균의 절반으로 채웁니다(자료가 적은 단어가 튀지 않도록).
+합친 점수는 -1~1 범위의 익숙한 유사도 눈금으로 옮겨 저장합니다.
 
 만드는 파일
   data/wordsim/vocab.txt     추측할 수 있는 단어 목록 (한 줄에 한 단어, 자주 쓰이는 순)
   data/wordsim/meta.json     첫 문제 날짜, 문제 수
   data/wordsim/p/NNN.bin     문제 NNN번의 정답과 vocab.txt 모든 단어의 유사도
-                             (Int16 little-endian, 코사인 유사도 × 10000, vocab.txt 순서)
+                             (Int16 little-endian, 유사도 × 10000, vocab.txt 순서, 정답은 10000)
 
-쓰는 법 (벡터 파일 약 1.2GB를 한 번 내려받아야 합니다)
+쓰는 법 (자료 약 3GB를 한 번 내려받아야 합니다)
   curl -O https://dl.fbaipublicfiles.com/fasttext/vectors-crawl/cc.ko.300.vec.gz
-  pip install numpy kiwipiepy
-  python3 scripts/build-wordsim-data.py cc.ko.300.vec.gz
+  curl -O https://conceptnet.s3.amazonaws.com/downloads/2019/numberbatch/numberbatch-19.08.txt.gz
+  curl -O https://kaikki.org/dictionary/Korean/kaikki.org-dictionary-Korean.jsonl
+  pip install numpy kiwipiepy sentence-transformers
+  python3 scripts/build-wordsim-data.py cc.ko.300.vec.gz numberbatch-19.08.txt.gz kaikki.org-dictionary-Korean.jsonl
+  (맨 뒤에 --show 를 붙이면 문제마다 가장 가까운 단어를 보여 줍니다)
 
 문제는 START 날짜(한국 시간)부터 하루에 하나씩 HIDDEN 순서를 섞어 냅니다.
 문제를 다 쓰면 처음 문제로 돌아가니, 그 전에 HIDDEN 에 단어를 더 넣고 다시 만들어 커밋하세요.
@@ -38,6 +52,10 @@ VOCAB_SIZE = 40000      # 추측할 수 있는 단어 수 (자주 쓰이는 순)
 MAX_LINES = 300000      # 벡터 파일에서 읽을 최대 줄 수 (파일은 빈도순)
 SEED = 20261125
 FIRST_BATCH = 135   # 바꾸지 마세요 (처음 섞은 단어 수)
+# 세 기준의 비율 (의미적 거리, 문맥적 공생, 관계적 구조)
+WEIGHTS = {'def': 1 / 3, 'ctx': 1 / 3, 'rel': 1 / 3}
+MISSING = 0.5       # 자료가 없는 기준은 다른 기준 평균의 이 비율로 채웁니다
+ST_MODEL = 'sentence-transformers/all-mpnet-base-v2'
 
 # 정답 후보: 누구나 아는 일반 명사. 새 단어는 맨 뒤에 붙이세요.
 HIDDEN = '''
@@ -53,9 +71,18 @@ HIDDEN = '''
 '''.split()
 
 
-def load(path):
+HANGUL = re.compile(r'^[가-힣]+$')
+
+
+def unit(m):
+    n = np.linalg.norm(m, axis=1, keepdims=True)
+    n[n == 0] = 1
+    return (m / n).astype(np.float32)
+
+
+def load_fasttext(path):
+    """② 문맥적 공생. 추측할 수 있는 단어 목록도 여기서 정합니다."""
     kiwi = Kiwi()
-    hangul = re.compile(r'^[가-힣]+$')
     words, vecs = [], []
     hidden = set(HIDDEN)
     with gzip.open(path, 'rt', encoding='utf-8') as f:
@@ -64,7 +91,7 @@ def load(path):
             if i >= MAX_LINES:
                 break
             w, rest = line.split(' ', 1)
-            if not hangul.match(w):
+            if not HANGUL.match(w):
                 continue
             t = kiwi.tokenize(w)
             # 명사(일반·고유) 한 덩어리이거나, '-다'로 끝나는 동사·형용사 기본형만 받습니다.
@@ -80,15 +107,97 @@ def load(path):
             vecs.append(np.array(rest.split(), dtype=np.float32))
             if len(words) >= VOCAB_SIZE and hidden <= set(words):
                 break
-    m = np.vstack(vecs)
-    m /= np.linalg.norm(m, axis=1, keepdims=True)
-    return words, m
+    return words, unit(np.vstack(vecs))
+
+
+def load_numberbatch(path, index):
+    """③ 관계적 구조. 반환: (행렬, 자료가 있는 단어 표시)"""
+    m = None
+    have = np.zeros(len(index), dtype=bool)
+    with gzip.open(path, 'rt', encoding='utf-8') as f:
+        dim = int(f.readline().split()[1])
+        m = np.zeros((len(index), dim), dtype=np.float32)
+        for line in f:
+            if not line.startswith('/c/ko/'):
+                continue
+            key, rest = line.split(' ', 1)
+            i = index.get(key[6:])
+            if i is not None:
+                m[i] = np.array(rest.split(), dtype=np.float32)
+                have[i] = True
+    return unit(m), have
+
+
+def load_glosses(path, index):
+    """① 의미적 거리. 단어마다 위키낱말사전 뜻풀이를 모아 문장 임베딩으로 바꿉니다."""
+    texts = {}
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            e = json.loads(line)
+            i = index.get(e.get('word', ''))
+            if i is None:
+                continue
+            for s in e.get('senses', []):
+                # '~의 다른 표기', '~의 한자' 같은 형태 안내는 뜻이 아니라서 뺍니다.
+                if 'form_of' in s or 'alt_of' in s or 'no-gloss' in s.get('tags', []):
+                    continue
+                for g in s.get('glosses', [])[-1:]:
+                    g = g.strip()
+                    if g and g not in texts.setdefault(i, []):
+                        texts[i].append(g)
+    ids = sorted(i for i, t in texts.items() if t)
+    from sentence_transformers import SentenceTransformer
+    import torch
+    device = 'mps' if torch.backends.mps.is_available() else 'cpu'
+    model = SentenceTransformer(ST_MODEL, device=device)
+    emb = model.encode(['; '.join(texts[i][:6]) for i in ids], batch_size=128,
+                       normalize_embeddings=True, show_progress_bar=True)
+    m = np.zeros((len(index), emb.shape[1]), dtype=np.float32)
+    m[ids] = emb
+    have = np.zeros(len(index), dtype=bool)
+    have[ids] = True
+    return m, have, texts
+
+
+def zscore(s, have):
+    v = s[have]
+    return (s - v.mean()) / (v.std() + 1e-9)
+
+
+def combine(a, comps, ft_scale):
+    """정답 a에 대한 모든 단어의 최종 유사도(-1~1)."""
+    n = len(next(iter(comps.values()))[0])
+    num = np.zeros(n, dtype=np.float64)
+    den = np.zeros(n, dtype=np.float64)
+    zs = {}
+    for k, (m, have) in comps.items():
+        if not have[a]:
+            continue          # 정답에 이 기준의 자료가 없으면 이번 문제에선 뺍니다
+        z = zscore(m @ m[a], have)
+        zs[k] = (z, have)
+        num += WEIGHTS[k] * np.where(have, z, 0)
+        den += WEIGHTS[k] * have
+    avail = num / np.maximum(den, 1e-9)
+    total = sum(WEIGHTS[k] for k in zs)
+    filled = num + (total - den) * MISSING * avail
+    comb = filled / total
+    comb = (comb - comb.mean()) / comb.std()
+    mean, std = ft_scale
+    out = mean + comb * std
+    # 위쪽은 부드럽게 눌러 정답(1.0) 말고는 0.95를 넘지 않게 합니다(순서는 그대로).
+    hi = out > 0.5
+    out[hi] = 0.5 + 0.45 * np.tanh((out[hi] - 0.5) / 0.45)
+    out = np.clip(out, -0.95, 0.95)
+    out[a] = 1.0
+    return out
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = [x for x in sys.argv[1:] if x != '--show']
+    show = '--show' in sys.argv
+    if len(args) != 3:
         sys.exit(__doc__)
-    words, m = load(sys.argv[1])
+    words, ft = load_fasttext(args[0])
     index = {w: i for i, w in enumerate(words)}
     missing = [w for w in HIDDEN if w not in index]
     if missing:
@@ -96,6 +205,12 @@ def main():
     dup = {w for w in HIDDEN if HIDDEN.count(w) > 1}
     if dup:
         sys.exit('HIDDEN 에 중복된 단어: ' + ' '.join(sorted(dup)))
+    print(f'② 문맥적 공생: {len(words):,}개')
+    nb, nb_have = load_numberbatch(args[1], index)
+    print(f'③ 관계적 구조: {nb_have.sum():,}개 ({nb_have.mean():.0%})')
+    df, df_have, _ = load_glosses(args[2], index)
+    print(f'① 의미적 거리: {df_have.sum():,}개 ({df_have.mean():.0%})')
+    comps = {'def': (df, df_have), 'ctx': (ft, np.ones(len(words), dtype=bool)), 'rel': (nb, nb_have)}
 
     # 처음 만든 목록(앞 FIRST_BATCH 개)만 한 번 섞고, 뒤에 붙인 단어는 그 순서대로 이어 붙입니다.
     # 그래서 단어를 더해도 이미 나간 문제의 순서는 바뀌지 않습니다.
@@ -103,14 +218,22 @@ def main():
     random.Random(SEED).shuffle(order)
     order += HIDDEN[FIRST_BATCH:]
 
+    # 최종 점수 눈금: fastText 유사도의 평균·표준편차(예전과 비슷한 숫자로 보이도록)
+    sample = ft @ ft[[index[w] for w in order]].T
+    ft_scale = (float(sample.mean()), float(sample.std()))
+
     os.makedirs(os.path.join(OUT, 'p'), exist_ok=True)
     with open(os.path.join(OUT, 'vocab.txt'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(words) + '\n')
     for n, w in enumerate(order):
-        sims = m @ m[index[w]]
-        q = np.clip(np.rint(sims * 10000), -32767, 32767).astype('<i2')
-        q[index[w]] = 10000
+        a = index[w]
+        sims = combine(a, comps, ft_scale)
+        q = np.clip(np.rint(sims * 10000), -32767, 9999).astype('<i2')
+        q[a] = 10000
         q.tofile(os.path.join(OUT, 'p', f'{n:03d}.bin'))
+        if show:
+            top = np.argsort(-q)[1:16]
+            print(f'{n:03d} {w}: ' + ' '.join(f'{words[i]}({q[i] / 100:.0f})' for i in top))
     with open(os.path.join(OUT, 'meta.json'), 'w', encoding='utf-8') as f:
         json.dump({'start': START, 'count': len(order), 'vocab': len(words)}, f)
     print(f'단어 {len(words):,}개, 문제 {len(order)}개 → {OUT}')
