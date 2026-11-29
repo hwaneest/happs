@@ -20,6 +20,7 @@
 만드는 파일
   data/wordsim/vocab.txt     추측할 수 있는 단어 목록 (한 줄에 한 단어, 자주 쓰이는 순)
   data/wordsim/meta.json     첫 문제 날짜, 문제 수
+  data/wordsim/f/NNN.bin     추가 게임 문제 NNN번 (형식은 p/ 와 같음)
   data/wordsim/p/NNN.bin     문제 NNN번의 정답과 vocab.txt 모든 단어의 유사도
                              (Int16 little-endian, 유사도 × 10000, vocab.txt 순서, 정답은 10000)
 
@@ -68,6 +69,22 @@ HIDDEN = '''
 호수 동굴 사막 화산 지진 태풍 눈사람 크리스마스 생일 결혼 졸업 여행 휴가 축제 운동
 축구 야구 농구 수영 등산 낚시 요리 그림 사진 영화 소설 노래 발레 피아노 기타
 선생님 의사 경찰 소방관 요리사 가수 배우 작가 화가 농부 대통령 할머니 아기 가족 이웃
+'''.split()
+
+# 추가 게임('새 단어로 한 판 더') 정답 후보. 오늘의 단어(HIDDEN)와 겹치지 않게 따로 둡니다.
+# 새 단어는 맨 뒤에 붙이세요. 단어 목록에 없는 말은 건너뜁니다.
+FREE_BATCH = 150    # 바꾸지 마세요 (처음 섞은 단어 수)
+FREE = '''
+토끼 호랑이 사자 코끼리 기린 원숭이 펭귄 고래 상어 돌고래 거북 개구리 나비 개미 거미
+독수리 참새 비둘기 오리 돼지 염소 여우 늑대 다람쥐 병아리 장미 튤립 벚꽃 소나무 단풍
+잔디 버섯 선인장 숲 들판 해변 파도 모래 바위 얼음 태양 우주 지구 행성 로켓
+번개 천둥 안개 컴퓨터 휴대폰 텔레비전 카메라 라디오 키보드 로봇 숟가락 젓가락 접시 냄비 주전자
+망치 가위 열쇠 자물쇠 촛불 전구 국수 만두 김밥 불고기 삼겹살 햄버거 샌드위치 샐러드 스테이크
+사탕 과자 쿠키 치즈 버터 계란 복숭아 레몬 체리 토마토 오이 배추 주스 콜라 소주
+자동차 트럭 잠수함 헬리콥터 놀이터 공원 박물관 미술관 극장 호텔 교회 경찰서 대학교 교실 운동장
+시험 숙제 방학 지갑 편지 우표 신문 잡지 사랑 행복 희망 공주 해적 마법사 군인
+간호사 변호사 기자 과학자 우주인 테니스 골프 배구 탁구 권투 마라톤 올림픽 바이올린 트럼펫 드럼
+만화 퍼즐 설날 추석 지도 나침반 보석 다이아몬드 향수 칫솔 비누 수건 냉면 소풍 캠핑
 '''.split()
 
 
@@ -205,6 +222,13 @@ def main():
     dup = {w for w in HIDDEN if HIDDEN.count(w) > 1}
     if dup:
         sys.exit('HIDDEN 에 중복된 단어: ' + ' '.join(sorted(dup)))
+    # 처음 FREE_BATCH 개만 한 번 섞고, 뒤에 붙인 단어는 그 순서대로 이어 붙입니다.
+    free = FREE[:FREE_BATCH]
+    random.Random(SEED + 1).shuffle(free)
+    free = [w for w in dict.fromkeys(free + FREE[FREE_BATCH:]) if w in index and w not in HIDDEN]
+    skipped = [w for w in FREE if w not in free]
+    if skipped:
+        print('추가 게임에서 건너뛴 단어: ' + ' '.join(skipped))
     print(f'② 문맥적 공생: {len(words):,}개')
     nb, nb_have = load_numberbatch(args[1], index)
     print(f'③ 관계적 구조: {nb_have.sum():,}개 ({nb_have.mean():.0%})')
@@ -234,9 +258,16 @@ def main():
         if show:
             top = np.argsort(-q)[1:16]
             print(f'{n:03d} {w}: ' + ' '.join(f'{words[i]}({q[i] / 100:.0f})' for i in top))
+    # 추가 게임 문제: f/NNN.bin (형식은 p/ 와 같음)
+    os.makedirs(os.path.join(OUT, 'f'), exist_ok=True)
+    for n, w in enumerate(free):
+        a = index[w]
+        q = np.clip(np.rint(combine(a, comps, ft_scale) * 10000), -32767, 9999).astype('<i2')
+        q[a] = 10000
+        q.tofile(os.path.join(OUT, 'f', f'{n:03d}.bin'))
     with open(os.path.join(OUT, 'meta.json'), 'w', encoding='utf-8') as f:
-        json.dump({'start': START, 'count': len(order), 'vocab': len(words)}, f)
-    print(f'단어 {len(words):,}개, 문제 {len(order)}개 → {OUT}')
+        json.dump({'start': START, 'count': len(order), 'free': len(free), 'vocab': len(words)}, f)
+    print(f'단어 {len(words):,}개, 오늘의 단어 {len(order)}개, 추가 게임 {len(free)}개 → {OUT}')
 
 
 if __name__ == '__main__':

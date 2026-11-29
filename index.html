@@ -2136,7 +2136,7 @@
           <summary>어떻게 하나요?</summary>
           <ul>
             <li>정답은 하루에 하나, 모두에게 같은 단어입니다. 한국 시간 자정에 새 단어로 바뀝니다.</li>
-            <li>오늘의 단어를 맞히거나 포기한 뒤에는 '새 단어로 한 판 더'를 눌러 다른 단어로 계속 즐길 수 있어요. 지난 날의 단어부터 나옵니다.</li>
+            <li>오늘의 단어를 맞히거나 포기한 뒤에는 '새 단어로 한 판 더'를 눌러 다른 단어로 계속 즐길 수 있어요. 지난 날의 단어부터 나오고, 그다음엔 추가 게임 전용 단어가 나옵니다(앞으로 나올 오늘의 단어는 나오지 않아요).</li>
             <li>유사도는 -100~100 사이 값이고, 높을수록 정답과 뜻이나 쓰임새가 가깝습니다. 정답은 100입니다.</li>
             <li>순위는 정답과 가장 가까운 단어 1,000개 안에서 몇 번째인지입니다. 1위가 정답 바로 옆 단어예요.</li>
             <li>조사·어미를 붙이지 말고 기본형으로 넣어 주세요 (사과를 → 사과, 먹었다 → 먹다). 명사와 동사·형용사 기본형 약 4만 개를 알아듣습니다.</li>
@@ -4415,12 +4415,14 @@
     // 자료: data/wordsim/ (scripts/build-wordsim-data.py 로 만듭니다)
     //  - vocab.txt: 추측할 수 있는 단어 (한 줄에 하나)
     //  - p/NNN.bin: 문제 NNN번의 유사도 (Int16, 의미적 거리·문맥적 공생·관계적 구조를 합친 유사도 × 10000, vocab.txt 순서. 정답은 10000)
+    //  - f/NNN.bin: 추가 게임 전용 문제 (형식은 같음, 오늘의 단어와 겹치지 않음). 문제 번호로는 HW_FREE + NNN 으로 씁니다.
     const HW_DIR = 'data/wordsim/';
     const HW_TOP = 1000;          // 순위를 보여 주는 범위
     const hwEl = (id) => document.getElementById(id);
     // mode: 'daily' = 오늘의 단어, 'extra' = 정답을 낸 뒤 이어서 하는 추가 게임. p = 지금 불러온 문제 번호
     const hw = { loading: null, vocab: null, index: null, meta: null, day: -1, mode: 'daily', p: -1, sims: null, sorted: null, answer: -1, st: null, daily: null, ex: null };
     const HW_KEY = 'happs_wordsim', HW_EX_KEY = 'happs_wordsim_extra';
+    const HW_FREE = 1000;         // 이 번호부터는 f/ 의 추가 게임 전용 문제
 
     // 한국 시간 기준 오늘이 첫 문제 날짜로부터 며칠째인지
     function hwDayNo(meta) {
@@ -4446,7 +4448,8 @@
 
     async function hwLoadPuzzle(n) {
       if (n === hw.p) return;
-      const res = await fetch(HW_DIR + 'p/' + String(n).padStart(3, '0') + '.bin');
+      const file = n >= HW_FREE ? 'f/' + String(n - HW_FREE).padStart(3, '0') : 'p/' + String(n).padStart(3, '0');
+      const res = await fetch(HW_DIR + file + '.bin');
       if (!res.ok) throw res;
       hw.sims = new Int16Array(await res.arrayBuffer());
       hw.sorted = Int16Array.from(hw.sims).sort().reverse();
@@ -4497,13 +4500,17 @@
       } catch (e) {}
     }
 
-    // 추가 게임에 낼 문제: 오늘 문제와 이미 푼 추가 문제는 빼고, 지난 날의 문제부터 고릅니다.
-    // (거꾸로 돌기 때문에 앞으로 나올 문제는 가장 먼 날의 것부터 나옵니다.)
+    // 추가 게임에 낼 문제: 이미 지난 날의 문제(가까운 날부터)를 먼저 내고, 그다음 추가 게임 전용 문제를 냅니다.
+    // 앞으로 나올 오늘의 단어는 미리 보이지 않도록 내지 않습니다.
     function hwNextExtra() {
       const c = hw.meta.count, today = hw.day % c;
-      for (let k = 1; k < c; k++) {
+      const ok = (n) => n !== hw.ex.p && !hw.ex.played.includes(n);
+      for (let k = 1; k < c && k <= hw.day; k++) {
         const n = ((today - k) % c + c) % c;
-        if (n !== hw.ex.p && !hw.ex.played.includes(n)) return n;
+        if (ok(n)) return n;
+      }
+      for (let i = 0; i < (hw.meta.free || 0); i++) {
+        if (ok(HW_FREE + i)) return HW_FREE + i;
       }
       return -1;
     }
