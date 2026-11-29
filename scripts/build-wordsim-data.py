@@ -127,7 +127,7 @@ def load_fasttext(path):
     return words, unit(np.vstack(vecs))
 
 
-def load_numberbatch(path, index):
+def load_numberbatch(path, index, lang='ko'):
     """③ 관계적 구조. 반환: (행렬, 자료가 있는 단어 표시)"""
     m = None
     have = np.zeros(len(index), dtype=bool)
@@ -135,10 +135,10 @@ def load_numberbatch(path, index):
         dim = int(f.readline().split()[1])
         m = np.zeros((len(index), dim), dtype=np.float32)
         for line in f:
-            if not line.startswith('/c/ko/'):
+            if not line.startswith(f'/c/{lang}/'):
                 continue
             key, rest = line.split(' ', 1)
-            i = index.get(key[6:])
+            i = index.get(key[len(lang) + 4:])
             if i is not None:
                 m[i] = np.array(rest.split(), dtype=np.float32)
                 have[i] = True

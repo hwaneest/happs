@@ -1092,6 +1092,21 @@
                 <span class="card-views" data-card-views="wordsim">조회수 <strong>–</strong></span>
               </div>
             </a>
+            <a class="app available" href="#wordsim-en"
+               data-name="히든 워드 영어 hidden word english 영단어 영어 단어 유사도 게임 오늘의 단어 맞히기 퀴즈 추리 인공지능 AI games">
+              <div class="app-top">
+                <div class="app-icon" style="background:#e8f0fe;">🔤</div>
+                <div>
+                  <p class="app-name">Hidden Word</p>
+                  <div class="app-cat">영어 단어 유사도 게임</div>
+                </div>
+              </div>
+              <p class="app-desc">히든 워드의 영어판이에요. 영어 단어를 넣으면 숨은 오늘의 단어와 얼마나 가까운지 AI가 유사도로 알려 줍니다.</p>
+              <div class="app-action">
+                <span class="pill">열기</span>
+                <span class="card-views" data-card-views="wordsim-en">조회수 <strong>–</strong></span>
+              </div>
+            </a>
         </div>
       </div>
 
@@ -2159,6 +2174,90 @@
       <!-- 📌 문제 갱신 메모: 문제는 data/wordsim/ 에 135개(2026-11-25부터 하루 하나) 들어 있고, 다 쓰면 처음부터 되풀이됩니다.
            더 늘리려면 scripts/build-wordsim-data.py 의 HIDDEN 맨 뒤에 단어를 붙이고 다시 만들어 커밋하세요. -->
     </section>
+
+    <!-- ============ 히든 워드 영어 (Hidden Word, 영어 단어 유사도 게임) ============ -->
+    <section id="view-wordsim-en" class="hw" hidden>
+      <button class="back" data-nav="#store">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        앱 목록
+      </button>
+
+      <header class="app-header">
+        <h1>Hidden Word 🔤</h1>
+        <p>영어판 히든 워드예요. 오늘의 영어 단어가 숨어 있어요. 아무 단어나 넣으면 그 단어가 정답과 얼마나 가까운지 유사도로 알려 드립니다. 유사도가 높은 쪽으로 좁혀 가며 정답을 맞혀 보세요.</p>
+        <div class="views" data-views="wordsim-en">조회수 <strong>–</strong></div>
+      </header>
+
+      <div class="hw-loading" id="heLoading">단어 자료를 불러오는 중…</div>
+
+      <div id="heApp" hidden>
+        <div class="editor-card">
+          <div class="hw-top">
+            <div class="hw-no" id="heNo"></div>
+            <div class="hw-next" id="heNext"></div>
+          </div>
+          <p class="hw-hint" id="heHint"></p>
+          <form class="hw-form" id="heForm" autocomplete="off">
+            <input type="text" id="heInput" placeholder="영어 단어 입력 (예: ocean, happy, run)" maxlength="30" autocomplete="off" autocorrect="off" lang="en"
+                   autocapitalize="off" spellcheck="false" enterkeyhint="send" />
+            <button type="submit" class="tool primary">추측</button>
+          </form>
+          <p class="hw-msg" id="heMsg"></p>
+
+          <div class="hw-done" id="heDone" hidden>
+            <h2 id="heDoneTitle"></h2>
+            <p id="heDoneDesc"></p>
+            <ul class="hw-near" id="heNear"></ul>
+            <div class="toolbar" style="margin-top:14px;">
+              <button type="button" class="tool primary" id="heMore">새 단어로 한 판 더</button>
+              <button type="button" class="tool" id="heShare">결과 복사</button>
+            </div>
+            <p class="hw-limit" id="heLimit" hidden>오늘은 3판을 모두 했어요. 한국 시간 자정에 새 단어로 다시 만나요!</p>
+          </div>
+
+          <div class="hw-table-wrap" id="heTableWrap" hidden>
+            <table class="hw-table">
+              <thead><tr><th class="n">#</th><th>단어</th><th class="s">유사도</th><th class="r">순위</th></tr></thead>
+              <tbody id="heRows"></tbody>
+            </table>
+          </div>
+
+          <div class="hw-foot">
+            <span class="hw-next" id="heCount"></span>
+            <div class="toolbar" style="border-top:none;padding-top:0;margin:0;">
+              <button type="button" class="tool" id="heBackDaily" hidden>오늘의 단어로 돌아가기</button>
+              <button type="button" class="tool" id="heGiveUp">포기하고 정답 보기</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="hw-help">
+          <summary>어떻게 하나요?</summary>
+          <ul>
+            <li>정답은 하루에 하나, 모두에게 같은 영어 단어(일반 명사)입니다. 한국 시간 자정에 새 단어로 바뀝니다.</li>
+            <li>오늘의 단어를 <b>맞히면</b> '새 단어로 한 판 더'로 다음 게임을 할 수 있어요. 게임은 오늘의 단어를 포함해 하루 최대 3판이고, 포기하면 그날 게임은 끝나요.</li>
+            <li>유사도는 -100~100 사이 값이고, 높을수록 정답과 뜻이나 쓰임새가 가깝습니다. 정답은 100입니다.</li>
+            <li>순위는 정답과 가장 가까운 단어 1,000개 안에서 몇 번째인지입니다. 1위가 정답 바로 옆 단어예요.</li>
+            <li>영어 소문자 기본형으로 넣어 주세요 (apples → apple, ran → run, happier → happy). 명사·동사·형용사 약 3만 개를 알아듣습니다.</li>
+            <li>유사도는 한국어 히든 워드와 같은 방식으로, 방대한 텍스트를 학습한 AI가 두 단어를 세 기준으로 따로 분석한 뒤 합친 값입니다.
+              <ul>
+                <li><b>의미적 거리</b>: 두 단어의 사전적 정의와 개념적 특징이 얼마나 겹치는지 봅니다.</li>
+                <li><b>문맥적 공생</b>: 두 단어가 같은 문장이나 비슷한 맥락에 얼마나 자주 함께 나오는지 봅니다.</li>
+                <li><b>관계적 구조</b>: ‘~의 일종’, ‘~의 부분’, ‘~에 쓰임’처럼 두 단어가 어떤 관계로 이어지는지 보고 유사성을 추론합니다.</li>
+              </ul>
+              (자료: <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet</a>,
+              <a href="https://fasttext.cc/docs/en/crawl-vectors.html" target="_blank" rel="noopener">fastText 영어 벡터</a> CC BY-SA 3.0,
+              <a href="https://github.com/commonsense/conceptnet-numberbatch" target="_blank" rel="noopener">ConceptNet Numberbatch</a> CC BY-SA 4.0)</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- 📌 문제 갱신 메모: 문제는 data/wordsim-en/ 에 있고(2026-11-29부터 하루 하나), 다 쓰면 처음부터 되풀이됩니다.
+           더 늘리려면 scripts/build-wordsim-en-data.py 의 HIDDEN·FREE 맨 뒤에 단어를 붙이고 다시 만들어 커밋하세요. -->
+    </section>
   </div>
 
   <!-- ============ CHECKHERE POPUP ============ -->
@@ -2221,6 +2320,7 @@
       forum: document.getElementById('view-forum'),
       subway: document.getElementById('view-subway'),
       wordsim: document.getElementById('view-wordsim'),
+      'wordsim-en': document.getElementById('view-wordsim-en'),
       'workshop-lock': document.getElementById('view-workshop-lock'),
     };
 
@@ -2254,7 +2354,8 @@
       }
       countView(target);
       if (target === 'subway') sbOpen();
-      if (target === 'wordsim') hwOpen();
+      if (target === 'wordsim') hwKo.open();
+      if (target === 'wordsim-en') hwEn.open();
     }
 
     const wsLockForm = document.getElementById('wsLockForm');
@@ -4413,17 +4514,20 @@
       sbEl('sbRankNote').textContent = note;
     }
 
-    /* ============ 히든 워드 (단어 유사도 게임) ============ */
-    // 자료: data/wordsim/ (scripts/build-wordsim-data.py 로 만듭니다)
+    /* ============ 히든 워드 (단어 유사도 게임: 한국어 #wordsim, 영어 #wordsim-en) ============ */
+    // 두 게임이 같은 코드를 씁니다. makeHiddenWord(cfg) 가 게임 하나를 만듭니다.
+    // 자료: data/wordsim/ (scripts/build-wordsim-data.py), data/wordsim-en/ (scripts/build-wordsim-en-data.py)
     //  - vocab.txt: 추측할 수 있는 단어 (한 줄에 하나)
     //  - p/NNN.bin: 문제 NNN번의 유사도 (Int16, 의미적 거리·문맥적 공생·관계적 구조를 합친 유사도 × 10000, vocab.txt 순서. 정답은 10000)
     //  - f/NNN.bin: 추가 게임 전용 문제 (형식은 같음, 오늘의 단어와 겹치지 않음). 문제 번호로는 HW_FREE + NNN 으로 씁니다.
-    const HW_DIR = 'data/wordsim/';
+    function makeHiddenWord(cfg) {
+    const HW_DIR = cfg.dir;
     const HW_TOP = 1000;          // 순위를 보여 주는 범위
-    const hwEl = (id) => document.getElementById(id);
+    // 화면 요소 id 는 게임마다 앞 글자만 다릅니다 (한국어 hwInput, 영어 heInput …)
+    const hwEl = (id) => document.getElementById(cfg.pfx + id.slice(2));
     // mode: 'daily' = 오늘의 단어, 'extra' = 정답을 낸 뒤 이어서 하는 추가 게임. p = 지금 불러온 문제 번호
     const hw = { loading: null, vocab: null, index: null, meta: null, day: -1, mode: 'daily', p: -1, sims: null, sorted: null, answer: -1, st: null, daily: null, ex: null };
-    const HW_KEY = 'happs_wordsim', HW_EX_KEY = 'happs_wordsim_extra';
+    const HW_KEY = cfg.key, HW_EX_KEY = cfg.key + '_extra';
     const HW_FREE = 1000;         // 이 번호부터는 f/ 의 추가 게임 전용 문제
     const HW_MAX_GAMES = 3;       // 하루에 할 수 있는 게임 수 (오늘의 단어 포함, 한국 시간 자정에 초기화)
 
@@ -4584,9 +4688,14 @@
         // 하루 최대 HW_MAX_GAMES 판: 하던 추가 게임은 이어서 할 수 있고, 새 게임은 남은 횟수만큼만
         const resume = !extra && hw.ex.p >= 0 && !hw.ex.done;
         const left = hwExtraLeft();
-        hwEl('hwMore').hidden = !resume && left <= 0;
+        // cfg.winOnly: 정답을 맞혀야만 다음 게임을 할 수 있습니다 (포기하면 그날은 끝)
+        const locked = !resume && cfg.winOnly && st.done !== 'win';
+        hwEl('hwMore').hidden = locked || (!resume && left <= 0);
         hwEl('hwMore').textContent = resume ? '하던 게임 이어서 하기' : `새 단어로 한 판 더 (오늘 ${left}번 남음)`;
-        hwEl('hwLimit').hidden = resume || left > 0;
+        hwEl('hwLimit').hidden = !hwEl('hwMore').hidden;
+        hwEl('hwLimit').textContent = locked && left > 0
+          ? '정답을 맞혀야 다음 게임을 할 수 있어요. 한국 시간 자정에 새 단어로 다시 만나요!'
+          : `오늘은 ${HW_MAX_GAMES}판을 모두 했어요. 한국 시간 자정에 새 단어로 다시 만나요!`;
         hwEl('hwNear').innerHTML = near.map((x) => `<li>${sbEsc(hw.vocab[x.i])}<span>${hwFmt(x.v)}</span></li>`).join('');
       }
     }
@@ -4601,10 +4710,10 @@
       e.preventDefault();
       if (!hw.st || hw.st.done === 'gaveup') return;
       const input = hwEl('hwInput');
-      const w = input.value.replace(/\s+/g, '');
+      const w = cfg.norm(input.value);
       if (!w) return;
       if (!hw.index.has(w)) {
-        hwMsg(`'${w}'은(는) 모르는 단어예요. 조사·어미 없이 기본형으로 넣어 보세요 (사과를 → 사과, 먹었다 → 먹다).`, true);
+        hwMsg(cfg.unknown(w), true);
         input.select();
         return;
       }
@@ -4640,10 +4749,10 @@
     hwEl('hwShare').addEventListener('click', async () => {
       const st = hw.st;
       const best = Math.min(...st.g.filter((w) => hw.index.get(w) !== hw.answer).map((w) => hwRank(hw.sims[hw.index.get(w)])), Infinity);
-      const lines = [hw.mode === 'extra' ? '히든 워드 추가 게임 🎯' : `히든 워드 #${hw.day + 1} 🎯`];
+      const lines = [hw.mode === 'extra' ? `${cfg.title} 추가 게임 🎯` : `${cfg.title} #${hw.day + 1} 🎯`];
       lines.push(st.done === 'win' ? `${st.n}번 만에 정답!` : `포기 (추측 ${st.g.length}번)`);
       if (best <= HW_TOP) lines.push(`정답 전 가장 가까웠던 순위: ${best}위`);
-      lines.push(location.origin + location.pathname + '#wordsim');
+      lines.push(location.origin + location.pathname + '#' + cfg.hash);
       try {
         await navigator.clipboard.writeText(lines.join('\n'));
         showToast('결과를 복사했어요');
@@ -4655,6 +4764,7 @@
     // 정답을 낸 뒤 다른 단어로 새 게임 (추가 게임이 진행 중이면 이어서 합니다)
     hwEl('hwMore').addEventListener('click', async () => {
       if (!hw.st || !hw.st.done) return;
+      if (cfg.winOnly && hw.st.done !== 'win' && !(hw.mode === 'daily' && hw.ex.p >= 0 && !hw.ex.done)) return;
       if (hw.mode !== 'extra' || hw.ex.done || hw.ex.p < 0) {
         if (hw.ex.p >= 0 && hw.ex.done && !hw.ex.played.includes(hw.ex.p)) hw.ex.played.push(hw.ex.p);
         if (hw.mode === 'extra' || !(hw.ex.p >= 0 && !hw.ex.done)) {
@@ -4681,7 +4791,7 @@
     let hwTimer = null;
     function hwTick() {
       clearTimeout(hwTimer);
-      if (hwEl('view-wordsim').hidden) return;
+      if (document.getElementById('view-' + cfg.hash).hidden) return;
       const now = new Date();
       const kst = new Date(now.getTime() + 9 * 3600000);
       const left = 86400000 - (kst.getTime() % 86400000);
@@ -4690,6 +4800,22 @@
       hwEl('hwNext').textContent = `다음 단어까지 ${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
       hwTimer = setTimeout(hwTick, 1000 - (now.getTime() % 1000) + 5);
     }
+
+    return { open: hwOpen, state: hw };
+    }
+
+    const hwKo = makeHiddenWord({
+      hash: 'wordsim', pfx: 'hw', dir: 'data/wordsim/', key: 'happs_wordsim', title: '히든 워드',
+      norm: (v) => v.replace(/\s+/g, ''),
+      unknown: (w) => `'${w}'은(는) 모르는 단어예요. 조사·어미 없이 기본형으로 넣어 보세요 (사과를 → 사과, 먹었다 → 먹다).`,
+    });
+    const hwEn = makeHiddenWord({
+      hash: 'wordsim-en', pfx: 'he', dir: 'data/wordsim-en/', key: 'happs_wordsim_en', title: 'Hidden Word',
+      winOnly: true,
+      norm: (v) => v.trim().toLowerCase().replace(/\s+/g, ''),
+      unknown: (w) => `'${w}'은(는) 모르는 단어예요. 영어 소문자 기본형으로 넣어 보세요 (apples → apple, ran → run).`,
+    });
+
 
     // 초기화
     update();
