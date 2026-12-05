@@ -808,6 +808,98 @@
     .fm .ws-card.fm-top .ws-q-desc { margin: 0; }
     .fm .ws-q-desc { font-size: 14px; color: var(--muted); margin: 6px 0 0; word-break: keep-all; line-height: 1.6; }
 
+
+    /* ===== [4조] 질문세트 투표 (포럼 설문의 .ws .fm 스타일을 같이 씀) ===== */
+    .vt-seg { display: inline-flex; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 18px; }
+    .vt-seg button {
+      border: none; background: none; font-family: inherit; font-size: 15px; font-weight: 700;
+      color: var(--muted); padding: 7px 16px; border-radius: 8px; cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .vt-seg button[aria-selected="true"] { background: var(--accent); color: #fff; }
+    .vt .ws-card.q { position: relative; transition: border-color 0.15s ease, background 0.15s ease; }
+    .vt .ws-card.q.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+    .vt-badge {
+      position: absolute; top: -11px; right: 18px; font-size: 12px; font-weight: 800; color: #fff;
+      background: var(--accent); border-radius: 999px; padding: 2px 11px;
+    }
+    .vt-set-top { display: flex; gap: 14px; align-items: flex-start; }
+    .vt-set-main { flex: 1; min-width: 0; }
+    .vt .vt-set-main > .ws-q-title { font-size: 16px; }
+    .vt .vt-set-main > .ws-q-title .ws-q-no { min-width: 22px; font-size: 17px; }
+    .vt .vt-set-main > .ws-hint { margin-left: 28px; line-height: 1.6; word-break: keep-all; }
+    .vt-ranks { display: flex; gap: 6px; flex-shrink: 0; }
+    .vt-ranks button.tool { width: 40px; height: 40px; padding: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .vt-ranks button.tool[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .vt-ranks-label { display: none; }
+    @media (max-width: 560px) {
+      .vt-set-top { flex-direction: column; gap: 12px; }
+      .vt-ranks { align-items: center; margin-left: 28px; }
+      .vt-ranks-label { display: inline; font-size: 12.5px; color: var(--muted); margin-right: 4px; }
+    }
+    .vt-subs { margin: 10px 0 0 28px; }
+    .vt-subs summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--accent); width: max-content; padding: 2px 0; }
+    .vt-subs[open] summary { margin-bottom: 10px; }
+    .vt-subs .ws-q { margin-bottom: 12px; }
+    .vt-subs .ws-q-title { font-size: 14px; }
+    .vt-subs .ws-q-no { min-width: 34px; }
+    .vt-subs .ws-hint { margin-left: 40px; }
+    .vt-group { font-size: 13px; font-weight: 800; color: var(--muted); margin: 14px 0 8px; }
+    .vt-group:first-of-type { margin-top: 0; }
+    .vt-core {
+      display: inline-block; flex-shrink: 0; font-size: 11px; font-weight: 800; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; height: 19px; line-height: 17px; margin-top: 2px;
+    }
+    .vt-summary {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+      font-size: 14px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; word-break: keep-all;
+    }
+    .vt-summary .on { color: var(--accent); }
+    .vt-summary .off { color: var(--muted); font-weight: 500; }
+    .vt .ws-submit:disabled { cursor: not-allowed; }
+    .vt-code {
+      display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700;
+      background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 12px 14px; margin: 0 auto 16px;
+      max-width: 480px; word-break: break-all; user-select: all;
+    }
+    .vt textarea.vt-paste { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
+    .vt-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .vt-status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .vt-count { font-size: 15px; font-weight: 800; }
+    .vt-count strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .vt-warn { font-size: 13.5px; color: #c2571d; margin: 4px 0 0; padding-left: 18px; word-break: keep-all; }
+    .vt-warn li { margin: 2px 0; }
+    .vt-note { font-size: 13.5px; color: var(--muted); margin: 4px 0 0; word-break: keep-all; }
+    @media (prefers-color-scheme: dark) { .vt-warn { color: #f3a46f; } }
+    .vt-pill {
+      display: inline-block; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+      background: var(--accent); color: #fff; vertical-align: 1px;
+    }
+    .vt-pill.tie { background: color-mix(in srgb, #d9692b 14%, transparent); color: #c2571d; }
+    @media (prefers-color-scheme: dark) { .vt-pill.tie { color: #f3a46f; } }
+    .vt-banner {
+      border: 1.5px solid #d9692b; background: color-mix(in srgb, #d9692b 9%, transparent);
+      border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; margin-bottom: 14px; word-break: keep-all;
+    }
+    .vt-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+    .vt-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .vt-table th, .vt-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+    .vt-table th { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+    .vt-table td.l, .vt-table th.l { text-align: left; }
+    .vt-table tr.sel td { background: var(--accent-soft); }
+    .vt-table .set-id { font-weight: 800; color: var(--accent); margin-right: 6px; }
+    .vt-table .set-t { color: var(--muted); font-size: 12.5px; display: inline-block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+    .vt-results { min-width: 680px; }
+    @media (max-width: 560px) { .vt-table .set-t { max-width: 96px; } }
+    .vt-bar { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+    .vt-bar i { display: block; height: 8px; border-radius: 4px; background: var(--accent); }
+    .vt-bar b { min-width: 22px; text-align: right; }
+    .vt-members { min-width: 420px; }
+    .vt-members td.hit { background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+    .vt-cover p { margin: 0 0 8px; font-size: 14.5px; word-break: keep-all; }
+    .vt-cover ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+    .vt-cover li { margin: 3px 0; }
+    .vt-empty { text-align: center; color: var(--muted); font-size: 14.5px; padding: 10px 0; }
     /* ===== 지하철 혼잡도 ===== */
     .sb {
       --lv1: #1f9d55; --lv1-soft: #e3f5ea;
@@ -1010,7 +1102,7 @@
         <button class="cat-tab" type="button" role="tab" data-cat="lifestyle" aria-selected="false">Lifestyle <span class="cat-n">1</span></button>
         <button class="cat-tab" type="button" role="tab" data-cat="game" aria-selected="false">Games <span class="cat-n">1</span></button>
         <button class="cat-tab" type="button" role="tab" data-cat="utilities" aria-selected="false">Utilities <span class="cat-n">5</span></button>
-        <button class="cat-tab" type="button" role="tab" data-cat="operation" aria-selected="false">Operation Improvement <span class="cat-n">3</span></button>
+        <button class="cat-tab" type="button" role="tab" data-cat="operation" aria-selected="false">Operation Improvement <span class="cat-n">4</span></button>
         <button class="cat-tab" type="button" role="tab" data-cat="info" aria-selected="false">Information Desk <span class="cat-n">1</span></button>
       </div>
 
@@ -1237,6 +1329,21 @@
               <div class="app-action">
                 <span class="pill">열기</span>
                 <span class="card-views" data-card-views="forum">조회수 <strong>–</strong></span>
+              </div>
+            </a>
+            <a class="app available" href="#vote"
+               data-name="[4조] 질문세트 투표 HR 인사이트 포럼 팀프로젝트 vote 투표 순위 borda 질문세트 operation improvement">
+              <div class="app-top">
+                <div class="app-icon" style="background:var(--accent-soft);">🗳️</div>
+                <div>
+                  <p class="app-name">[4조] 질문세트 투표</p>
+                  <div class="app-cat">HR 인사이트 포럼 · 팀프로젝트</div>
+                </div>
+              </div>
+              <p class="app-desc">8개 질문세트 중 함께 답할 2개를 순위 투표로 정해요</p>
+              <div class="app-action">
+                <span class="pill">열기</span>
+                <span class="card-views" data-card-views="vote">조회수 <strong>–</strong></span>
               </div>
             </a>
         </div>
@@ -1987,6 +2094,80 @@
       </div>
     </section>
 
+    <!-- ============ [4조] 질문세트 투표 APP VIEW ============ -->
+    <section id="view-vote" class="ws fm vt" hidden>
+      <button class="back" data-nav="#store">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        앱 목록
+      </button>
+
+      <header class="app-header">
+        <span class="ws-tag">HR 인사이트 포럼 · 팀프로젝트</span>
+        <h1>[4조] 질문세트 투표</h1>
+        <p>4조가 함께 답할 질문세트 2개를 순위 투표로 정하려고 합니다. 세트마다 <strong>세부 질문 보기</strong>를 눌러 내용을 확인할 수 있어요. 🙂</p>
+        <div class="ws-scope">
+          📌 질문세트 8개(A~H) 중 <strong>내가 답하고 싶은 4개를 골라 1~4순위</strong>를 매겨 주세요.
+          1순위 4점, 2순위 3점, 3순위 2점, 4순위 1점으로 합산해 <strong>총점 상위 2개 세트</strong>를 <span id="vtTotalText">5</span>명 모두가 답합니다.
+          많이 뽑힌 세트가 아니라, 모두가 평균적으로 가장 관심 있는 세트를 고르기 위한 방식이에요.
+        </div>
+        <div class="views" data-views="vote">조회수 <strong>–</strong></div>
+      </header>
+
+      <div class="vt-seg" role="tablist" aria-label="화면">
+        <button type="button" role="tab" data-vt-tab="vote" aria-selected="true">투표하기</button>
+        <button type="button" role="tab" data-vt-tab="result" aria-selected="false">결과 집계</button>
+      </div>
+
+      <div id="vtVotePane">
+        <form id="vtForm" novalidate>
+          <div class="ws-card">
+            <label class="ws-field">
+              <span>이름 <span class="req">*</span></span>
+              <input type="text" name="name" placeholder="예: 홍길동" autocomplete="name" maxlength="40" />
+            </label>
+          </div>
+
+          <div id="vtSets"></div>
+
+          <div class="hp-field" aria-hidden="true"><label>웹사이트 (비워 두세요)<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+          <div class="vt-summary" id="vtSummary"></div>
+          <div class="ws-submit-bar">
+            <span class="ws-progress" id="vtProgress"></span>
+            <button type="button" class="tool" id="vtReset">초기화</button>
+            <button type="button" class="tool" id="vtCopy">내 투표 복사하기</button>
+            <button type="submit" class="ws-submit" id="vtSubmit">제출하기 →</button>
+          </div>
+        </form>
+
+        <div class="ws-card ws-done" id="vtDone" hidden>
+          <div class="big">🗳️</div>
+          <h2>투표가 제출됐습니다. 감사합니다!</h2>
+          <p>보내 주신 투표는 4조 대표에게 이메일로 전달되었습니다. 아래 투표 코드는 결과 집계에 쓰여요.</p>
+          <code class="vt-code" id="vtDoneCode"></code>
+          <button type="button" class="tool" id="vtCopyDone">투표 코드 복사하기</button>
+          <button type="button" class="tool" id="vtAgain">다시 투표하기</button>
+        </div>
+      </div>
+
+      <div id="vtResultPane" hidden>
+        <div class="ws-card">
+          <label class="ws-field">
+            <span>투표 코드 붙여 넣기</span>
+            <textarea class="vt-paste" id="vtPaste" spellcheck="false"
+              placeholder="메일로 받은 투표 코드를 붙여 넣으세요. 메일 본문을 통째로 붙여 넣어도 4조투표|이름|C>E>A>H 줄만 골라 냅니다."></textarea>
+          </label>
+          <div class="vt-tools">
+            <button type="button" class="tool" id="vtResultCopy">결과 복사하기</button>
+            <button type="button" class="tool" id="vtPasteClear">지우기</button>
+          </div>
+        </div>
+        <div id="vtResult"></div>
+      </div>
+    </section>
+
     <!-- ============ 지하철 혼잡도 APP VIEW ============ -->
     <section id="view-subway" class="sb" hidden>
       <button class="back" data-nav="#store">
@@ -2318,6 +2499,7 @@
       contact: document.getElementById('view-contact'),
       workshop: document.getElementById('view-workshop'),
       forum: document.getElementById('view-forum'),
+      vote: document.getElementById('view-vote'),
       subway: document.getElementById('view-subway'),
       wordsim: document.getElementById('view-wordsim'),
       'wordsim-en': document.getElementById('view-wordsim-en'),
@@ -4209,6 +4391,492 @@
     fmLoad();
     fmRender();
 
+
+    /* ============ [4조] 질문세트 투표 ============ */
+    // 제출 메일은 포럼 설문과 같은 경로(WORKSHOP_ENDPOINT, form=forum4 → Forum.gs handleForum)로 보냅니다.
+    // 서버는 고치지 않았고, 투표 내용은 qs 문항 목록에 담아 보냅니다(소속 칸에 '질문세트 투표'를 넣어 메일 제목에서 구분).
+    // 결과 집계는 조 대표가 메일에서 '4조투표|이름|C>E>A>H' 코드를 모아 '결과 집계' 탭에 붙여 넣어 계산합니다.
+    /* vt-pure-start */
+    const VOTE_TOTAL = 5;                 // 투표 인원 (조원 수)
+    const VOTE_POINTS = [4, 3, 2, 1];     // 1~4순위 점수
+    const SETS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+    const VOTE_PREFIX = '4조투표';
+
+    // votes: [{ name: '홍길동', ranks: ['C','E','A','H'] }, ...]  (이름 중복 제거 후)
+    function tallyVotes(votes) {
+      const rows = SETS.map((id) => ({ id, score: 0, picks: 0, byRank: [0, 0, 0, 0] }));
+      const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+      for (const v of votes) {
+        v.ranks.forEach((id, i) => {
+          const r = byId[id];
+          r.score += VOTE_POINTS[i];
+          r.picks += 1;
+          r.byRank[i] += 1;
+        });
+      }
+      rows.sort((a, b) =>
+        b.score - a.score || b.picks - a.picks || b.byRank[0] - a.byRank[0] || a.id.localeCompare(b.id));
+      // 정렬 키(점수·인원·1순위)가 모두 같은 이웃은 tie=true 표시
+      rows.forEach((r, i) => {
+        const same = (o) => o && o.score === r.score && o.picks === r.picks && o.byRank[0] === r.byRank[0];
+        r.tie = !!(same(rows[i - 1]) || same(rows[i + 1]));
+      });
+      const n = votes.length || 1;
+      rows.forEach((r) => (r.avg = +(r.score / n).toFixed(2)));
+      return rows;
+    }
+
+    function sameKey(a, b) {
+      return !!(a && b && a.score === b.score && a.picks === b.picks && a.byRank[0] === b.byRank[0]);
+    }
+
+    function uncovered(votes, selectedIds) {
+      return votes.filter((v) => !v.ranks.some((id) => selectedIds.includes(id))).map((v) => v.name);
+    }
+
+    // 투표 코드 한 줄: 4조투표|이름|C>E>A>H
+    function voteCode(name, ranks) {
+      return `${VOTE_PREFIX}|${String(name).replace(/[|\r\n]+/g, ' ').trim()}|${ranks.join('>')}`;
+    }
+
+    // 붙여 넣은 글에서 투표 코드만 골라 검증합니다. 같은 이름은 마지막 투표만 씁니다.
+    function parseVotes(text) {
+      const re = new RegExp(VOTE_PREFIX + '\\|([^|\\r\\n]*)\\|([^\\s|]*)', 'g');
+      const byName = new Map();
+      const warnings = [];
+      let found = 0;
+      let dup = 0;
+      let m;
+      while ((m = re.exec(String(text || '')))) {
+        found++;
+        const raw = m[0];
+        const name = m[1].trim();
+        const ranks = m[2].split('>').map((s) => s.trim().toUpperCase()).filter((s) => s);
+        let why = '';
+        if (!name) why = '이름이 없습니다';
+        else if (ranks.length !== 4) why = `세트가 ${ranks.length}개입니다 (4개여야 해요)`;
+        else if (ranks.some((id) => !SETS.includes(id))) why = '잘못된 세트 문자가 있습니다 (A~H만 가능)';
+        else if (new Set(ranks).size !== 4) why = '같은 세트가 두 번 들어 있습니다';
+        if (why) { warnings.push({ raw, why }); continue; }
+        if (byName.has(name)) { dup++; byName.delete(name); }
+        byName.set(name, { name, ranks });
+      }
+      return { votes: [...byName.values()], warnings, dup, found };
+    }
+
+    // 최종 2개 세트와 포함도 점검(자동으로 바꾸지 않고 참고로만 보여 줌)
+    function voteSummary(votes) {
+      const rows = tallyVotes(votes);
+      const [r0, r1, r2] = rows;
+      const tie2 = sameKey(r1, r2);   // 2위와 3위가 정렬 키까지 같으면 조 논의로 결정
+      const miss = uncovered(votes, [r0.id, r1.id]);
+      const alt = [
+        { out: r1.id, in: r2.id, miss: uncovered(votes, [r0.id, r2.id]) },
+        { out: r0.id, in: r2.id, miss: uncovered(votes, [r2.id, r1.id]) },
+      ];
+      return { rows, selected: [r0.id, r1.id], third: r2, tie2, miss, alt };
+    }
+
+    function resultText(votes, total = VOTE_TOTAL) {
+      const { rows, miss, alt, tie2 } = voteSummary(votes);
+      const lines = [
+        `[4조 질문세트 투표 결과] 투표 ${votes.length}/${total}명`,
+        `선정: ${rows[0].id}(${rows[0].score}점), ${rows[1].id}(${rows[1].score}점)`,
+        `3위: ${rows[2].id}(${rows[2].score}점)`,
+        `미포함 인원: ${miss.length}명` + (miss.length ? ` (${miss.join(', ')})` : ''),
+      ];
+      if (miss.length) {
+        alt.filter((a) => a.miss.length < miss.length)
+          .forEach((a) => lines.push(`참고: ${a.out} 대신 ${a.in}로 바꾸면 미포함 ${a.miss.length}명`));
+      }
+      if (tie2) lines.push(`※ 2위 동점(${rows[1].id}·${rows[2].id}): 조 논의로 결정`);
+      return lines.join('\n');
+    }
+    /* vt-pure-end */
+
+    // 질문세트 데이터 (문구는 바꾸지 않습니다). core: 핵심 문항, group: 세트 A의 소제목
+    const VOTE_SETS = [
+      {
+        id: 'A', title: '채용할 때 "책임감"과 "로열티"를 어떻게 측정할까?',
+        desc: '어떤 지원자가 책임감 있는 사람인지, 어떤 지원자가 조직에 로열티를 가질 사람인지를 어떻게 확인할 수 있을지가 고민입니다. 면접 질문, 과제, 평판 조회, 경험 사례 등 무엇이든 좋아요. 아래에서 책임감과 로열티를 나눠서 여쭤봅니다.',
+        subs: [
+          { group: '① 책임감 · 책임감 있는 지원자를 어떻게 알아볼까?', no: 'A-1', text: '우리가 말하는 "책임감"은 어떤 행동으로 드러날까요?', hint: '예: 맡은 일을 끝까지 마무리한다, 문제가 생기면 먼저 알린다, 실수를 인정하고 바로잡는다' },
+          { group: '① 책임감 · 책임감 있는 지원자를 어떻게 알아볼까?', no: 'A-2', core: true, text: '지원자의 책임감을 확인할 수 있는 방법은?', hint: '면접 질문, 과제, 평판 조회 등. 효과적인 질문 예시가 있다면 함께 적어 주세요.' },
+          { group: '① 책임감 · 책임감 있는 지원자를 어떻게 알아볼까?', no: 'A-3', text: '채용 때 책임감을 잘 판단했던(또는 빗나갔던) 경험이 있나요?', hint: '직접 겪었거나 들은 사례. 무엇을 보고 판단했고 입사 뒤 어땠는지' },
+          { group: '① 책임감 · 책임감 있는 지원자를 어떻게 알아볼까?', no: 'A-4', text: '책임감을 측정할 때 주의할 점이나 한계는?', hint: '준비된 모범 답변, 면접관의 편향, 짧은 면접으로 알기 어려운 점 등' },
+          { group: '② 로열티 · 조직에 로열티를 가질 지원자를 어떻게 알아볼까?', no: 'A-5', text: '우리가 기대하는 "로열티"는 어떤 모습일까요?', hint: '예: 오래 함께 일하는 것, 회사 일을 내 일처럼 여기는 것, 어려울 때도 함께하는 것' },
+          { group: '② 로열티 · 조직에 로열티를 가질 지원자를 어떻게 알아볼까?', no: 'A-6', core: true, text: '로열티를 가질 지원자를 가늠할 수 있는 신호나 방법은?', hint: '지원 동기, 이직 이력, 회사·직무에 대한 이해, 가치관 적합도, 면접 질문 등' },
+          { group: '② 로열티 · 조직에 로열티를 가질 지원자를 어떻게 알아볼까?', no: 'A-7', text: '채용 때 로열티를 잘 판단했던(또는 빗나갔던) 경험이 있나요?', hint: '직접 겪었거나 들은 사례. 무엇을 보고 판단했고 입사 뒤 어땠는지' },
+          { group: '② 로열티 · 조직에 로열티를 가질 지원자를 어떻게 알아볼까?', no: 'A-8', text: '로열티를 측정할 때 주의할 점이나 한계는?', hint: '이직이 흔해진 요즘 로열티 의미의 변화, 이직 이력만으로 판단하는 위험 등' },
+        ],
+      },
+      {
+        id: 'B', title: '생성형AI가 들어온 뒤, 내 HR 업무는 실제로 무엇이 달라졌나?',
+        desc: "'AI를 업무에 얹는 것'과 '일을 다시 설계하는 것'은 다르다는 이야기에서 출발한 질문입니다. 거창한 사례가 아니어도 괜찮아요.",
+        subs: [
+          { no: 'B-1', core: true, text: 'AI로 시간이 눈에 띄게 줄어든 HR 업무는 무엇인가요?', hint: '예: 리더십·조직 서베이 기획과 분석, 교육자료 제작, JD 작성, 공지·메일, 면접 질문 준비' },
+          { no: 'B-2', text: '그렇게 아낀 시간은 지금 어디에 쓰이고 있나요?', hint: '예: 육성·코칭 같은 더 중요한 일, 그냥 다른 잡무로 채워짐, 아직 모르겠음' },
+          { no: 'B-3', text: "AI를 '얹었을 뿐'이라고 느낀 순간과, 일 자체를 '다시 짰다'고 느낀 순간이 있나요?", hint: '예: 같은 보고서를 더 빨리 만들 뿐인 경우 vs 보고서가 필요 없어진 경우' },
+          { no: 'B-4', text: '업무를 다시 설계했을 때 그 효과는 어떻게 측정할 수 있을까요?', hint: '예: 소요 시간, 품질, 구성원 만족, 의사결정 속도. 측정해 본 경험이나 아이디어' },
+        ],
+      },
+      {
+        id: 'C', title: '도구는 들어왔는데, 일하는 방식은 왜 그대로일까?',
+        desc: 'AI, Google Workspace, Slack 같은 도구를 도입해도 업무방식 변화로 바로 이어지지 않는다는 문제의식입니다.',
+        subs: [
+          { no: 'C-1', text: 'AI·협업툴 도입 뒤 실제로 달라진 행동이 있다면 하나만 꼽아 주세요.', hint: '예: 회의록이 사라짐, 보고 단계가 줄어듦, 오히려 그대로임' },
+          { no: 'C-2', core: true, text: '잘 쓰는 조직(팀)과 그렇지 않은 조직은 무엇이 달랐나요?', hint: '예: 리더가 먼저 써 봄, 써도 된다는 분위기, 업무 규칙이 바뀜' },
+          { no: 'C-3', core: true, text: '제도, 리더의 행동, 구성원의 습관, 변화관리 가운데 하나만 고른다면 무엇이 가장 중요했나요? 왜 그런가요?' },
+          { no: 'C-4', text: '구성원이 AI 앞에서 가장 불안해하는 것은 무엇이고, 조직은 거기에 답하고 있나요?', hint: '예: 왜 회사에 중요한지, 내 하루가 어떻게 바뀌는지, 내 역할은 어떻게 되는지' },
+          { no: 'C-5', text: "현업 관리자는 변화의 '통역사'였나요, 병목이었나요?", hint: '예: 팀원에게 AI를 설명해 준 관리자, 오히려 불안해서 막은 관리자' },
+        ],
+      },
+      {
+        id: 'D', title: "왜 지금 '직무'가 아니라 '스킬'인가?",
+        desc: '스킬 기반 HR의 Why를 묻는 질문입니다. 회사마다 현황이 다르니, 다섯 회사의 상황을 나란히 놓는 것만으로도 좋은 재료가 됩니다.',
+        subs: [
+          { no: 'D-1', core: true, text: '우리 회사에는 스킬 체계(스킬 사전, 직무별 스킬)가 있나요? 있다면 어디에 쓰이나요?', hint: "예: 채용, 교육, 평가, 보상, 배치·로테이션. 없다면 '없음'도 좋은 답입니다" },
+          { no: 'D-2', text: '기존의 직무·역량 체계로는 풀리지 않던 문제가 있었나요?', hint: '예: 직무기술서 밖의 일을 하는 사람이 많음, 같은 직함인데 하는 일이 다름, 부서 경계를 넘는 일' },
+          { no: 'D-3', text: "현장에서 '역량'과 '스킬'은 어떻게 다르게 쓰이나요? 둘이 겹쳐서 혼선이 생긴 적이 있나요?" },
+          { no: 'D-4', text: '우리 조직이 스킬 기반으로 간다면, 그 이유를 한 문장으로 말해 본다면?', hint: '예: 변화에 빠르게 대응하려고, 내부 이동을 늘리려고, 육성의 방향을 잡으려고' },
+        ],
+      },
+      {
+        id: 'E', title: '스킬 기반 HR은 HRD만으로 될까?',
+        desc: '교육 관점에서 스킬 체계를 만들었지만, 교육만으로는 스킬이 현업에서 쓰이지 않았고 기존 역량 체계와도 겹쳐 결국 HR 전반의 전환이 필요하다는 결론에 이른 경험에서 나온 질문입니다.',
+        subs: [
+          { no: 'E-1', core: true, text: '교육으로 키운 스킬이 현업에서 쓰이지 않았던 경험이 있나요? 무엇이 가로막았나요?', hint: '예: 평가·보상에 반영되지 않음, 배치가 따라오지 않음, 현업 리더의 무관심' },
+          { no: 'E-2', text: '평가, 보상, 로테이션 가운데 스킬과 가장 먼저 연결해야 할 것은 무엇이라고 보나요?' },
+          { no: 'E-3', text: "보상을 설계할 때 '핵심인재(핵심 스킬 보유자) 차등'과 '소속감·협력 중심의 고른 보상' 중 우리 업종과 조직은 어느 쪽인가요?", hint: '예: 인재 간 격차가 큰 업종은 차등, 협업이 중요한 업종은 고르게' },
+          { no: 'E-4', text: 'HR 밖에서 누가 함께 움직여야 스킬 전환이 될까요?', hint: '예: 경영진, 현업 리더, 재무, 전략, 구성원 본인' },
+          { no: 'E-5', text: '처음부터 다시 시작한다면, 어디부터 손대겠어요?', hint: '예: 가장 아픈 곳, 가장 쉬운 곳, 한 직군만 먼저' },
+        ],
+      },
+      {
+        id: 'F', title: '스킬 기반 HR의 어느 자리에 생성형AI를 놓을까?',
+        desc: '',
+        subs: [
+          { no: 'F-1', core: true, text: '스킬 정의, 진단, 육성, 배치, 보상 중 AI가 가장 큰 도움이 될 단계는 어디인가요?' },
+          { no: 'F-2', text: '직접 써 봤거나, 써 보고 싶은 사례가 있나요?', hint: '예: 이력서·업무기록에서 스킬 추출, 경력개발 AI 비서, 피드백 종합, 스킬 수요 예측' },
+          { no: 'F-3', text: 'AI에게 맡기면 안 되는 HR 판단은 무엇인가요?', hint: '예: 평가의 최종 판단, 공감이 필요한 면담, 편향이 생길 수 있는 선발' },
+          { no: 'F-4', text: '구성원이 자신의 스킬 데이터를 내놓으려면 무엇이 보장되어야 할까요?', hint: '예: 어디에 쓰는지 투명하게 알림, 나에게 돌아오는 혜택, 자기 보고의 신뢰성 검증' },
+        ],
+      },
+      {
+        id: 'G', title: 'AI 시대, 어떤 스킬을 측정하고 어떤 스킬을 길러야 할까?',
+        desc: '하드스킬(무엇을 할 수 있나), 소프트스킬(어떻게 함께 해내나), 메타스킬(어떻게 새로 배우고 바뀌나)을 비교한 논의에서 나온 질문입니다.',
+        subs: [
+          { no: 'G-1', text: '세 가지 중 앞으로 무게가 가장 커질 것은 무엇이라고 보나요? 현장에서 그렇게 느낀 장면이 있나요?' },
+          { no: 'G-2', core: true, text: "스킬 체계에 넣어 '측정'할 것과, 측정보다 '육성'의 영역으로 둘 것을 어떻게 나누면 좋을까요?" },
+          { no: 'G-3', text: '학습민첩성 같은 메타스킬은 채용이나 배치에서 어떻게 알아볼 수 있을까요?', hint: '예: "새로 배워서 해낸 경험"을 묻는 질문, 직무 전환 이력, 성찰 기록' },
+          { no: 'G-4', text: 'AI 역량처럼 밖에서 사 올 수 있는 것과, 조직 안의 사람이 직접 전해야 하는 것은 각각 무엇일까요?', hint: '예: 일하는 방식, 기본기, 우리 회사의 이야기' },
+        ],
+      },
+      {
+        id: 'H', title: 'AI 시대, HR과 HRer의 역할은 어떻게 다시 쓰일까?',
+        desc: "아티클의 마무리가 될 질문입니다. 조직이 아니라 '나'를 기준으로 답해 주세요.",
+        subs: [
+          { no: 'H-1', text: 'HR은 조직의 AI 전환을 이끄는 동시에 자기 일도 바꿔야 합니다. 우리 HR은 지금 어느 쪽에 더 가까운가요?' },
+          { no: 'H-2', text: '채용에서 육성으로 HR의 무게중심이 옮겨가고 있다는 말에 동의하나요? 체감한 장면이 있나요?' },
+          { no: 'H-3', core: true, text: 'HRer로서 나는 지금 어떤 스킬을 새로 배우고 있나요? 혹은 배워야 한다고 느끼나요?' },
+          { no: 'H-4', text: '지금 서 있는 자리에서 내일 당장 바꿔 볼 수 있는 한 가지는 무엇인가요?' },
+        ],
+      },
+    ];
+    const vtSetById = Object.fromEntries(VOTE_SETS.map((s) => [s.id, s]));
+
+    const VT_KEY = 'happs-vote-4jo-v1';                  // 작성 중인 투표(이름·순위)
+    const VT_RESULT_KEY = 'happs-vote-4jo-results-v1';   // 결과 집계 탭에 붙여 넣은 글
+
+    const vtForm = document.getElementById('vtForm');
+    const vtSubmit = document.getElementById('vtSubmit');
+    const vtDone = document.getElementById('vtDone');
+    const vtPaste = document.getElementById('vtPaste');
+    const vtEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let vtRanks = [null, null, null, null];   // vtRanks[i] = (i+1)순위 세트 문자
+    let vtLastCode = '';
+
+    document.getElementById('vtTotalText').textContent = VOTE_TOTAL;
+
+    // 세트 카드 8개
+    const vtBox = document.getElementById('vtSets');
+    VOTE_SETS.forEach((set) => {
+      const card = document.createElement('div');
+      card.className = 'ws-card q';
+      card.dataset.set = set.id;
+      let groups = '';
+      let lastGroup = null;
+      set.subs.forEach((q) => {
+        if (q.group && q.group !== lastGroup) groups += `<div class="vt-group">${vtEsc(q.group)}</div>`;
+        lastGroup = q.group || null;
+        groups += `<div class="ws-q"><div class="ws-q-title"><span class="ws-q-no">${vtEsc(q.no)}.</span>`
+          + `<span>${vtEsc(q.text)}</span>${q.core ? '<span class="vt-core" title="핵심 문항">핵심</span>' : ''}</div>`
+          + (q.hint ? `<div class="ws-hint">${vtEsc(q.hint)}</div>` : '') + '</div>';
+      });
+      card.innerHTML = `<span class="vt-badge" hidden></span>
+        <div class="vt-set-top">
+          <div class="vt-set-main">
+            <div class="ws-q-title"><span class="ws-q-no">${set.id}</span><span>${vtEsc(set.title)}</span></div>
+            ${set.desc ? `<div class="ws-hint">${vtEsc(set.desc)}</div>` : ''}
+          </div>
+          <div class="vt-ranks" role="group" aria-label="세트 ${set.id} 순위">
+            <span class="vt-ranks-label">순위</span>
+            ${VOTE_POINTS.map((p, i) => `<button type="button" class="tool" data-rank="${i}" aria-pressed="false" title="${i + 1}순위 (${p}점)">${i + 1}</button>`).join('')}
+          </div>
+        </div>
+        <details class="vt-subs"><summary>세부 질문 보기 (${set.subs.length}개)</summary>${groups}</details>`;
+      vtBox.appendChild(card);
+    });
+
+    function vtCount() { return vtRanks.filter(Boolean).length; }
+
+    function vtRender() {
+      vtBox.querySelectorAll('.ws-card.q').forEach((card) => {
+        const i = vtRanks.indexOf(card.dataset.set);
+        card.classList.toggle('on', i >= 0);
+        const badge = card.querySelector('.vt-badge');
+        badge.hidden = i < 0;
+        badge.textContent = i >= 0 ? `${i + 1}순위` : '';
+        card.querySelectorAll('[data-rank]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.rank) === i)));
+      });
+      document.getElementById('vtSummary').innerHTML = vtRanks
+        .map((id, i) => `${i + 1}순위 ` + (id ? `<span class="on">${id}</span>` : '<span class="off">—</span>'))
+        .join(' · ');
+      const n = vtCount();
+      document.getElementById('vtProgress').innerHTML = `<strong>${n}</strong> / 4 순위 선택`;
+      vtSubmit.disabled = n < 4;
+      vtSubmit.title = n < 4 ? '4개 세트에 1~4순위를 모두 매겨야 제출할 수 있어요' : '';
+    }
+
+    function vtSave() {
+      try { localStorage.setItem(VT_KEY, JSON.stringify({ name: vtForm.elements.name.value, ranks: vtRanks })); } catch (e) {}
+    }
+
+    function vtLoad() {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem(VT_KEY) || 'null'); } catch (e) {}
+      if (!d) return;
+      vtForm.elements.name.value = d.name || '';
+      if (Array.isArray(d.ranks) && d.ranks.length === 4) {
+        vtRanks = d.ranks.map((id) => (SETS.includes(id) ? id : null));
+        // 같은 세트가 두 순위에 들어 있으면 앞 순위만 남김
+        vtRanks = vtRanks.map((id, i) => (id && vtRanks.indexOf(id) === i ? id : null));
+      }
+    }
+
+    function vtClear() {
+      try { localStorage.removeItem(VT_KEY); } catch (e) {}
+      vtForm.reset();
+      vtRanks = [null, null, null, null];
+      vtForm.querySelectorAll('.invalid').forEach((el) => el.classList.remove('invalid'));
+      vtRender();
+    }
+
+    vtBox.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-rank]');
+      if (!btn) return;
+      const id = btn.closest('[data-set]').dataset.set;
+      const r = Number(btn.dataset.rank);
+      if (vtRanks[r] === id) {
+        vtRanks[r] = null;                       // 같은 버튼을 다시 누르면 해제
+      } else {
+        vtRanks = vtRanks.map((x) => (x === id ? null : x));   // 이 세트의 이전 순위는 비움
+        vtRanks[r] = id;                         // 이 순위를 가졌던 다른 세트에서는 빠짐
+      }
+      vtSave();
+      vtRender();
+    });
+
+    vtForm.addEventListener('input', (e) => {
+      e.target.classList.remove('invalid');
+      vtSave();
+    });
+
+    function vtMyText() {
+      const name = vtForm.elements.name.value.trim();
+      const lines = ['[HR 인사이트 포럼 4조] 질문세트 투표', '이름: ' + (name || '-'), ''];
+      vtRanks.forEach((id, i) => {
+        lines.push(`${i + 1}순위 (${VOTE_POINTS[i]}점): ` + (id ? `${id}. ${vtSetById[id].title}` : '—'));
+      });
+      lines.push('', '투표 코드: ' + voteCode(name || '-', vtRanks));
+      return lines.join('\n');
+    }
+
+    async function vtCopyText(text, msg) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const t = document.createElement('textarea');
+        t.value = text;
+        t.style.position = 'fixed';
+        t.style.opacity = '0';
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand('copy');
+        t.remove();
+      }
+      showToast(msg);
+    }
+
+    document.getElementById('vtReset').addEventListener('click', () => {
+      if (window.confirm('이름과 순위를 모두 지울까요?')) vtClear();
+    });
+    document.getElementById('vtCopy').addEventListener('click', () => {
+      if (vtCount() < 4) { showToast('4개 세트에 1~4순위를 모두 매겨 주세요'); return; }
+      vtCopyText(vtMyText(), '내 투표를 클립보드에 복사했어요');
+    });
+    document.getElementById('vtCopyDone').addEventListener('click', () => vtCopyText(vtLastCode, '투표 코드를 복사했어요'));
+    document.getElementById('vtAgain').addEventListener('click', () => {
+      vtDone.hidden = true;
+      vtForm.hidden = false;
+      window.scrollTo(0, 0);
+    });
+
+    vtForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameEl = vtForm.elements.name;
+      const name = nameEl.value.replace(/[|\r\n]+/g, ' ').trim();
+      if (!name) {
+        nameEl.classList.add('invalid');
+        nameEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        nameEl.focus({ preventScroll: true });
+        showToast('이름을 적어 주세요.');
+        return;
+      }
+      if (vtCount() < 4) { showToast('4개 세트에 1~4순위를 모두 매겨 주세요'); return; }
+      if (!WORKSHOP_ENDPOINT) { showToast('아직 메일 전송이 연결되지 않았어요. 관리자에게 알려 주세요.'); return; }
+
+      const code = voteCode(name, vtRanks);
+      // Forum.gs 가 받는 형식({no, title, answer} 목록)에 맞춰 보냅니다. 첫 줄이 집계용 투표 코드입니다.
+      const qs = [{ no: '투표 코드', title: '결과 집계 탭에 붙여 넣는 코드', answer: code }]
+        .concat(vtRanks.map((id, i) => ({
+          no: `${i + 1}순위`, title: `${VOTE_POINTS[i]}점`, answer: `${id}. ${vtSetById[id].title}` })));
+      const data = new URLSearchParams({
+        form: 'forum4',
+        name,
+        org: '질문세트 투표',
+        qs: JSON.stringify(qs),
+        website: vtForm.elements.website.value,  // 허니팟 (사람은 비워 둠)
+      });
+
+      vtSubmit.disabled = true;
+      vtSubmit.textContent = '보내는 중…';
+      let res;
+      try {
+        res = await (await fetch(WORKSHOP_ENDPOINT, { method: 'POST', body: data })).json();
+      } catch (err) {
+        res = { ok: false, error: String(err) };
+      }
+      vtSubmit.textContent = '제출하기 →';
+
+      if (res.ok) {
+        vtLastCode = code;
+        document.getElementById('vtDoneCode').textContent = code;
+        vtClear();
+        vtForm.hidden = true;
+        vtDone.hidden = false;
+        window.scrollTo(0, 0);
+      } else {
+        vtRender();
+        showToast(res.closed ? '투표가 마감되었습니다. 참여해 주셔서 감사합니다.'
+          : res.limited ? res.error + ' (선택한 순위는 그대로 남아 있어요)'
+          : '제출에 실패했습니다. 잠시 후 다시 시도해 주세요. (선택한 순위는 그대로 남아 있어요)');
+      }
+    });
+
+    /* ----- 탭 전환 ----- */
+    const vtTabs = [...document.querySelectorAll('[data-vt-tab]')];
+    vtTabs.forEach((b) => b.addEventListener('click', () => {
+      vtTabs.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      document.getElementById('vtVotePane').hidden = b.dataset.vtTab !== 'vote';
+      document.getElementById('vtResultPane').hidden = b.dataset.vtTab !== 'result';
+      if (b.dataset.vtTab === 'result') vtRenderResult();
+    }));
+
+    /* ----- 결과 집계 ----- */
+    function vtRenderResult() {
+      const out = document.getElementById('vtResult');
+      const { votes, warnings, dup, found } = parseVotes(vtPaste.value);
+      if (!found) {
+        out.innerHTML = `<div class="ws-card"><p class="vt-empty">아직 붙여 넣은 투표 코드가 없어요.</p></div>`;
+        return;
+      }
+      const n = votes.length;
+      const notes = [];
+      if (n < VOTE_TOTAL) notes.push(`아직 ${VOTE_TOTAL - n}명 미제출`);
+      if (n > VOTE_TOTAL) notes.push(`투표 인원(${VOTE_TOTAL}명)보다 ${n - VOTE_TOTAL}명 많아요. 이름을 확인해 주세요`);
+      if (dup) notes.push(`중복 ${dup}건은 마지막 투표로 반영`);
+      warnings.forEach((w) => notes.push(`제외: ${w.raw} — ${w.why}`));
+
+      let html = `<div class="ws-card"><div class="vt-status"><span class="vt-count">투표 <strong>${n}</strong> / ${VOTE_TOTAL}명</span></div>`
+        + (notes.length ? `<ul class="vt-warn">${notes.map((t) => `<li>${vtEsc(t)}</li>`).join('')}</ul>` : '<p class="vt-note">모든 투표 코드가 올바르게 인식됐어요.</p>')
+        + '</div>';
+      if (!n) { out.innerHTML = html; return; }
+
+      const { rows, selected, tie2, miss, alt, third } = voteSummary(votes);
+      const max = Math.max(1, ...rows.map((r) => r.score));
+      let rank = 0;
+      const body = rows.map((r, i) => {
+        if (!(i > 0 && sameKey(rows[i - 1], r))) rank = i + 1;
+        const sel = selected.includes(r.id);
+        const set = vtSetById[r.id];
+        return `<tr class="${sel ? 'sel' : ''}">
+          <td>${rank}</td>
+          <td class="l"><span class="set-id">${r.id}</span><span class="set-t" title="${vtEsc(set.title)}">${vtEsc(set.title)}</span>
+            ${sel ? ' <span class="vt-pill">선정</span>' : ''}${r.tie ? ' <span class="vt-pill tie">동점: 조 논의로 결정</span>' : ''}</td>
+          <td class="l"><div class="vt-bar"><b>${r.score}</b><i style="width:${Math.round((r.score / max) * 100)}px"></i></div></td>
+          <td>${r.avg.toFixed(2)}</td><td>${r.picks}</td>
+          ${r.byRank.map((c) => `<td>${c}</td>`).join('')}
+        </tr>`;
+      }).join('');
+      html += `<div class="ws-card"><div class="ws-head"><div class="label">결과</div><h2>세트별 점수</h2></div>`
+        + (tie2 ? `<div class="vt-banner">⚖️ 2위 동점(${rows[1].id}·${rows[2].id}): 조 논의로 결정해 주세요.</div>` : '')
+        + `<div class="vt-table-wrap"><table class="vt-table vt-results"><thead><tr>
+            <th>순위</th><th class="l">세트</th><th class="l">총점</th><th>평균 점수</th><th>고른 인원</th>
+            <th>1순위</th><th>2순위</th><th>3순위</th><th>4순위</th></tr></thead><tbody>${body}</tbody></table></div>
+          <p class="vt-note">평균 점수 = 총점 ÷ 투표 인원(${n}명). 동점이면 고른 인원, 1순위 표 수 순으로 가릅니다.</p></div>`;
+
+      // 포함도 점검
+      let cover;
+      if (!miss.length) {
+        cover = `<p>✅ 모든 조원이 선정 세트(${selected.join('·')}) 중 하나 이상을 골랐어요.</p>`;
+      } else {
+        cover = `<p>선정 세트(${selected.join('·')})를 하나도 고르지 않은 조원: <strong>${miss.length}명</strong> (${vtEsc(miss.join(', '))})</p>
+          <ul>${alt.map((a) => `<li>${a.out} 대신 ${a.in}(3위, ${third.score}점)로 바꾸면 미포함 <strong>${a.miss.length}명</strong>`
+            + (a.miss.length ? ` (${vtEsc(a.miss.join(', '))})` : '') + '</li>').join('')}</ul>
+          <p class="vt-note">참고 정보예요. 선정 세트를 자동으로 바꾸지 않습니다.</p>`;
+      }
+      html += `<div class="ws-card vt-cover"><div class="ws-head"><div class="label">포함도 점검</div><h2>모두가 답하고 싶은 세트가 들어갔나요?</h2></div>${cover}</div>`;
+
+      // 조원별 투표
+      const memberRows = votes.map((v) => `<tr><td class="l">${vtEsc(v.name)}${miss.includes(v.name) ? ' <span class="vt-pill tie">미포함</span>' : ''}</td>`
+        + v.ranks.map((id) => `<td class="${selected.includes(id) ? 'hit' : ''}">${id}</td>`).join('') + '</tr>').join('');
+      html += `<div class="ws-card"><div class="ws-head"><div class="label">조원별 투표</div><h2>누가 무엇을 골랐나</h2></div>
+        <div class="vt-table-wrap"><table class="vt-table vt-members"><thead><tr><th class="l">이름</th>
+        <th>1순위</th><th>2순위</th><th>3순위</th><th>4순위</th></tr></thead><tbody>${memberRows}</tbody></table></div>
+        <p class="vt-note">강조된 칸은 선정 세트(${selected.join('·')})입니다.</p></div>`;
+      out.innerHTML = html;
+    }
+
+    vtPaste.addEventListener('input', () => {
+      try { localStorage.setItem(VT_RESULT_KEY, vtPaste.value); } catch (e) {}
+      vtRenderResult();
+    });
+    document.getElementById('vtPasteClear').addEventListener('click', () => {
+      if (vtPaste.value && !window.confirm('붙여 넣은 투표 코드를 모두 지울까요?')) return;
+      vtPaste.value = '';
+      try { localStorage.removeItem(VT_RESULT_KEY); } catch (e) {}
+      vtRenderResult();
+    });
+    document.getElementById('vtResultCopy').addEventListener('click', () => {
+      const { votes } = parseVotes(vtPaste.value);
+      if (!votes.length) { showToast('집계할 투표 코드가 없어요'); return; }
+      vtCopyText(resultText(votes), '결과를 클립보드에 복사했어요');
+    });
+
+    try { vtPaste.value = localStorage.getItem(VT_RESULT_KEY) || ''; } catch (e) {}
+    vtLoad();
+    vtRender();
     /* ============ 지하철 혼잡도 ============ */
     // 자료: data/subway.json (scripts/build-subway-data.py 로 만듭니다)
     //  - 1~8호선: 서울교통공사 30분 단위 평균 혼잡도 (평일·토·일, 방향별)
