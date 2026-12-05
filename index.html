@@ -2261,6 +2261,7 @@
           📌 질문세트 8개(A~H) 중 <strong>내가 답하고 싶은 4개를 골라 1~4순위</strong>를 매겨 주세요.
           1순위 4점, 2순위 3점, 3순위 2점, 4순위 1점으로 합산해 <strong>총점 상위 2개 세트</strong>를 <span id="vtTotalText">5</span>명 모두가 답합니다.
           많이 뽑힌 세트가 아니라, 모두가 평균적으로 가장 관심 있는 세트를 고르기 위한 방식이에요.
+          <br />📅 <strong>마감: <span id="vtDeadlineText"></span></strong>
         </div>
         <div class="views" data-views="vote">조회수 <strong>–</strong></div>
       </header>
@@ -2271,6 +2272,11 @@
       </div>
 
       <div id="vtVotePane">
+        <div class="ws-card ws-done" id="vtClosed" hidden>
+          <div class="big">⏰</div>
+          <h2>투표가 마감되었습니다</h2>
+          <p>참여해 주셔서 감사합니다. 결과는 4조 대표가 정리해서 공유드릴게요.</p>
+        </div>
         <form id="vtForm" novalidate>
           <div class="ws-card">
             <label class="ws-field">
@@ -4826,6 +4832,16 @@
 
     document.getElementById('vtTotalText').textContent = VOTE_TOTAL;
 
+    // 투표 마감 (한국 시간). 이 시각부터 제출 버튼이 막히고 마감 안내가 뜹니다. 결과 집계 탭은 계속 쓸 수 있습니다.
+    // 마감을 바꾸려면 아래 날짜만 고치면 됩니다. (서버는 forum 설문과 같이 쓰므로 막지 않습니다.)
+    const VOTE_DEADLINE = new Date('2026-12-08T23:59:59+09:00');
+    const vtClosed = () => Date.now() > VOTE_DEADLINE.getTime();
+    document.getElementById('vtDeadlineText').textContent = (() => {
+      const d = new Date(VOTE_DEADLINE.getTime() + 9 * 3600 * 1000);   // 한국 시간으로 표시
+      return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${'일월화수목금토'[d.getUTCDay()]}) `
+        + `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}까지`;
+    })();
+
     // 세트 카드 8개
     const vtBox = document.getElementById('vtSets');
     VOTE_SETS.forEach((set) => {
@@ -4872,8 +4888,12 @@
         .join(' · ');
       const n = vtCount();
       document.getElementById('vtProgress').innerHTML = `<strong>${n}</strong> / 4 순위 선택`;
-      vtSubmit.disabled = n < 4;
-      vtSubmit.title = n < 4 ? '4개 세트에 1~4순위를 모두 매겨야 제출할 수 있어요' : '';
+      const closed = vtClosed();
+      vtSubmit.disabled = closed || n < 4;
+      vtSubmit.textContent = closed ? '투표 마감' : '제출하기 →';
+      vtSubmit.title = closed ? '투표가 마감되었습니다' : n < 4 ? '4개 세트에 1~4순위를 모두 매겨야 제출할 수 있어요' : '';
+      document.getElementById('vtClosed').hidden = !closed || !vtDone.hidden;
+      vtForm.querySelectorAll('[data-rank], input[name="name"]').forEach((el) => { el.disabled = closed; });
     }
 
     function vtSave() {
@@ -4957,6 +4977,7 @@
     document.getElementById('vtAgain').addEventListener('click', () => {
       vtDone.hidden = true;
       vtForm.hidden = false;
+      vtRender();
       window.scrollTo(0, 0);
     });
 
@@ -4971,6 +4992,7 @@
         showToast('이름을 적어 주세요.');
         return;
       }
+      if (vtClosed()) { vtRender(); showToast('투표가 마감되었습니다. 참여해 주셔서 감사합니다.'); return; }
       if (vtCount() < 4) { showToast('4개 세트에 1~4순위를 모두 매겨 주세요'); return; }
       if (!WORKSHOP_ENDPOINT) { showToast('아직 메일 전송이 연결되지 않았어요. 관리자에게 알려 주세요.'); return; }
 
@@ -4995,7 +5017,6 @@
       } catch (err) {
         res = { ok: false, error: String(err) };
       }
-      vtSubmit.textContent = '제출하기 →';
 
       if (res.ok) {
         vtLastCode = code;
@@ -5105,6 +5126,10 @@
     try { vtPaste.value = localStorage.getItem(VT_RESULT_KEY) || ''; } catch (e) {}
     vtLoad();
     vtRender();
+    {
+      const left = VOTE_DEADLINE.getTime() - Date.now() + 1000;
+      if (left > 0 && left < 2 ** 31 - 1) setTimeout(vtRender, left);
+    }
     /* ============ 지하철 혼잡도 ============ */
     // 자료: data/subway.json (scripts/build-subway-data.py 로 만듭니다)
     //  - 1~8호선: 서울교통공사 30분 단위 평균 혼잡도 (평일·토·일, 방향별)
