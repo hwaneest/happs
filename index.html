@@ -4833,10 +4833,12 @@
     document.getElementById('vtTotalText').textContent = VOTE_TOTAL;
 
     // 투표 마감 (한국 시간). 이 시각부터 제출 버튼이 막히고 마감 안내가 뜹니다. 결과 집계 탭은 계속 쓸 수 있습니다.
-    // 마감을 바꾸려면 아래 날짜만 고치면 됩니다. (서버는 forum 설문과 같이 쓰므로 막지 않습니다.)
-    const VOTE_DEADLINE = new Date('2026-12-08T23:59:59+09:00');
-    const vtClosed = () => Date.now() > VOTE_DEADLINE.getTime();
+    // null 이면 마감 없이 계속 받습니다. 마감을 다시 걸려면 new Date('2026-12-31T23:59:59+09:00') 처럼 날짜를 넣으세요.
+    // (12/8 23:59 마감이었다가 2026-12-14에 계속 열어 두기로 함. 서버는 forum 설문과 같이 쓰므로 막지 않습니다.)
+    const VOTE_DEADLINE = null;
+    const vtClosed = () => !!VOTE_DEADLINE && Date.now() > VOTE_DEADLINE.getTime();
     document.getElementById('vtDeadlineText').textContent = (() => {
+      if (!VOTE_DEADLINE) return '따로 없음 (계속 받습니다)';
       const d = new Date(VOTE_DEADLINE.getTime() + 9 * 3600 * 1000);   // 한국 시간으로 표시
       return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${'일월화수목금토'[d.getUTCDay()]}) `
         + `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}까지`;
@@ -5127,7 +5129,7 @@
     vtLoad();
     vtRender();
     {
-      const left = VOTE_DEADLINE.getTime() - Date.now() + 1000;
+      const left = VOTE_DEADLINE ? VOTE_DEADLINE.getTime() - Date.now() + 1000 : 0;
       if (left > 0 && left < 2 ** 31 - 1) setTimeout(vtRender, left);
     }
     /* ============ 지하철 혼잡도 ============ */
