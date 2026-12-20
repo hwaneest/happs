@@ -653,6 +653,8 @@
     .contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
     @media (max-width: 520px) { .contact-grid { grid-template-columns: minmax(0, 1fr); } }
     .contact-field { display: flex; flex-direction: column; gap: 8px; }
+    /* 허니팟: 사람에게는 보이지 않고, 칸을 모두 채우는 봇만 채웁니다 (채워져 오면 서버가 메일을 보내지 않음) */
+    .hp-field { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
     .contact-field.full { grid-column: 1 / -1; }
     .contact-field label { font-size: 14px; font-weight: 700; }
     .contact-field .req { color: #e5484d; }
@@ -806,6 +808,98 @@
     .fm .ws-card.fm-top .ws-q-desc { margin: 0; }
     .fm .ws-q-desc { font-size: 14px; color: var(--muted); margin: 6px 0 0; word-break: keep-all; line-height: 1.6; }
 
+
+    /* ===== [4조] 질문세트 투표 (포럼 설문의 .ws .fm 스타일을 같이 씀) ===== */
+    .vt-seg { display: inline-flex; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 18px; }
+    .vt-seg button {
+      border: none; background: none; font-family: inherit; font-size: 15px; font-weight: 700;
+      color: var(--muted); padding: 7px 16px; border-radius: 8px; cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .vt-seg button[aria-selected="true"] { background: var(--accent); color: #fff; }
+    .vt .ws-card.q { position: relative; transition: border-color 0.15s ease, background 0.15s ease; }
+    .vt .ws-card.q.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+    .vt-badge {
+      position: absolute; top: -11px; right: 18px; font-size: 12px; font-weight: 800; color: #fff;
+      background: var(--accent); border-radius: 999px; padding: 2px 11px;
+    }
+    .vt-set-top { display: flex; gap: 14px; align-items: flex-start; }
+    .vt-set-main { flex: 1; min-width: 0; }
+    .vt .vt-set-main > .ws-q-title { font-size: 16px; }
+    .vt .vt-set-main > .ws-q-title .ws-q-no { min-width: 22px; font-size: 17px; }
+    .vt .vt-set-main > .ws-hint { margin-left: 28px; line-height: 1.6; word-break: keep-all; }
+    .vt-ranks { display: flex; gap: 6px; flex-shrink: 0; }
+    .vt-ranks button.tool { width: 40px; height: 40px; padding: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .vt-ranks button.tool[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .vt-ranks-label { display: none; }
+    @media (max-width: 560px) {
+      .vt-set-top { flex-direction: column; gap: 12px; }
+      .vt-ranks { align-items: center; margin-left: 28px; }
+      .vt-ranks-label { display: inline; font-size: 12.5px; color: var(--muted); margin-right: 4px; }
+    }
+    .vt-subs { margin: 10px 0 0 28px; }
+    .vt-subs summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--accent); width: max-content; padding: 2px 0; }
+    .vt-subs[open] summary { margin-bottom: 10px; }
+    .vt-subs .ws-q { margin-bottom: 12px; }
+    .vt-subs .ws-q-title { font-size: 14px; }
+    .vt-subs .ws-q-no { min-width: 34px; }
+    .vt-subs .ws-hint { margin-left: 40px; }
+    .vt-group { font-size: 13px; font-weight: 800; color: var(--muted); margin: 14px 0 8px; }
+    .vt-group:first-of-type { margin-top: 0; }
+    .vt-core {
+      display: inline-block; flex-shrink: 0; font-size: 11px; font-weight: 800; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; height: 19px; line-height: 17px; margin-top: 2px;
+    }
+    .vt-summary {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+      font-size: 14px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; word-break: keep-all;
+    }
+    .vt-summary .on { color: var(--accent); }
+    .vt-summary .off { color: var(--muted); font-weight: 500; }
+    .vt .ws-submit:disabled { cursor: not-allowed; }
+    .vt-code {
+      display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700;
+      background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 12px 14px; margin: 0 auto 16px;
+      max-width: 480px; word-break: break-all; user-select: all;
+    }
+    .vt textarea.vt-paste { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
+    .vt-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .vt-status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .vt-count { font-size: 15px; font-weight: 800; }
+    .vt-count strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .vt-warn { font-size: 13.5px; color: #c2571d; margin: 4px 0 0; padding-left: 18px; word-break: keep-all; }
+    .vt-warn li { margin: 2px 0; }
+    .vt-note { font-size: 13.5px; color: var(--muted); margin: 4px 0 0; word-break: keep-all; }
+    @media (prefers-color-scheme: dark) { .vt-warn { color: #f3a46f; } }
+    .vt-pill {
+      display: inline-block; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+      background: var(--accent); color: #fff; vertical-align: 1px;
+    }
+    .vt-pill.tie { background: color-mix(in srgb, #d9692b 14%, transparent); color: #c2571d; }
+    @media (prefers-color-scheme: dark) { .vt-pill.tie { color: #f3a46f; } }
+    .vt-banner {
+      border: 1.5px solid #d9692b; background: color-mix(in srgb, #d9692b 9%, transparent);
+      border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; margin-bottom: 14px; word-break: keep-all;
+    }
+    .vt-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+    .vt-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .vt-table th, .vt-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+    .vt-table th { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+    .vt-table td.l, .vt-table th.l { text-align: left; }
+    .vt-table tr.sel td { background: var(--accent-soft); }
+    .vt-table .set-id { font-weight: 800; color: var(--accent); margin-right: 6px; }
+    .vt-table .set-t { color: var(--muted); font-size: 12.5px; display: inline-block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+    .vt-results { min-width: 680px; }
+    @media (max-width: 560px) { .vt-table .set-t { max-width: 96px; } }
+    .vt-bar { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+    .vt-bar i { display: block; height: 8px; border-radius: 4px; background: var(--accent); }
+    .vt-bar b { min-width: 22px; text-align: right; }
+    .vt-members { min-width: 420px; }
+    .vt-members td.hit { background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+    .vt-cover p { margin: 0 0 8px; font-size: 14.5px; word-break: keep-all; }
+    .vt-cover ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+    .vt-cover li { margin: 3px 0; }
+    .vt-empty { text-align: center; color: var(--muted); font-size: 14.5px; padding: 10px 0; }
     /* ===== 지하철 혼잡도 ===== */
     .sb {
       --lv1: #1f9d55; --lv1-soft: #e3f5ea;
@@ -849,6 +943,7 @@
     .hw-done p { margin: 0; color: var(--muted); font-size: 14px; }
     .hw-done .hw-answer { color: var(--accent); }
     .hw-done .toolbar { justify-content: center; border-top: none; padding-top: 0; }
+    .hw-done .hw-limit { margin-top: 10px; font-size: 13px; }
     .hw-near { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
     .hw-near li { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 3px 11px; font-size: 13px; }
     .hw-near li span { color: var(--muted); font-size: 12px; margin-left: 4px; font-variant-numeric: tabular-nums; }
@@ -1008,6 +1103,133 @@
     .nt-item.open .nt-body { display: block; }
     .nt-body a { color: var(--accent); }
     .nt-state { padding: 40px 10px; text-align: center; color: var(--muted); font-size: 14px; }
+    /* ===== 독서 2027 (2027 추천 필독서 100권 필터) — 원본 디자인을 bk- 접두어로 옮김 ===== */
+    .bk {
+      --bk-surface:#ffffff;--bk-ink:#1e1e1e;--bk-ink2:#4a4845;--bk-mute:#86827c;--bk-rule:#e3e0da;--bk-chip:#efede8;--bk-gold:#b8893a;
+      --bk-lv1:#84b9f3;--bk-lv2:#2370cd;--bk-lv3:#0e3d7e;--bk-accent:#2370cd;--bk-new:#b8893a;--bk-track:#efede8;
+      --bk-serif:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Batang',serif;
+      color:var(--bk-ink);word-break:keep-all;overflow-wrap:break-word;
+    }
+    @media (prefers-color-scheme: dark) { .bk {
+      --bk-surface:#191919;--bk-ink:#efefef;--bk-ink2:#c9c6c1;--bk-mute:#9c9c9c;--bk-rule:#2e2e2e;--bk-chip:#262626;--bk-gold:#d2a556;
+      --bk-lv1:#1b64be;--bk-lv2:#519ced;--bk-lv3:#cce3fd;--bk-accent:#519ced;--bk-new:#d2a556;--bk-track:#242424;
+    } }
+    .bk button, .bk select, .bk input { font-family: inherit; }
+    .bk-head .bk-kick{font-size:11px;letter-spacing:.24em;color:var(--bk-mute);font-weight:500}
+    .bk-head h1{font-size:32px;font-weight:800;letter-spacing:-.03em;margin:6px 0 0;line-height:1.3}
+    .bk-head p{font-family:var(--bk-serif);color:var(--bk-ink2);margin:6px 0 0;font-size:15px}
+    .bk-loading{color:var(--bk-mute);font-size:14px;padding:32px 0}
+
+    .bk-filters{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+      margin:22px -20px 0;padding:14px 20px;border-bottom:1px solid var(--bk-rule);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+    .bk-fg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .bk-fg>.bk-lb{font-size:12px;color:var(--bk-mute);font-weight:600;margin-right:2px}
+    .bk-chip{font-size:13px;border:1px solid var(--bk-rule);background:var(--bk-surface);color:var(--bk-ink2);border-radius:999px;padding:4px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.4}
+    .bk-chip:hover{border-color:var(--bk-mute)}
+    .bk-chip[aria-pressed="true"]{background:var(--bk-ink);color:var(--bk-surface);border-color:var(--bk-ink)}
+    .bk-chip .bk-ct{font-size:11px;opacity:.65}
+    .bk select,.bk input[type=search]{font-size:13px;border:1px solid var(--bk-rule);background:var(--bk-surface);color:var(--bk-ink);border-radius:8px;padding:5px 9px;width:auto;margin:0}
+    .bk input[type=search]{width:220px}
+    .bk-reset{font-size:13px;background:none;border:none;color:var(--bk-accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+
+    .bk-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:22px}
+    .bk-stat{background:var(--bk-surface);border:1px solid var(--bk-rule);border-radius:10px;padding:12px 14px}
+    .bk-stat .bk-k{font-size:12px;color:var(--bk-mute);display:flex;align-items:center;gap:6px}
+    .bk-stat .bk-v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+    .bk-stat .bk-v small{font-size:13px;font-weight:500;color:var(--bk-mute);margin-left:3px}
+    .bk-stat.bk-hero .bk-v{color:var(--bk-accent)}
+    .bk-sw{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+
+    .bk-grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-top:14px}
+    .bk-panel{background:var(--bk-surface);border:1px solid var(--bk-rule);border-radius:10px;padding:16px 18px;min-width:0}
+    .bk-panel h2{font-size:15px;font-weight:800;letter-spacing:-.01em;margin:0}
+    .bk-panel .bk-sub{font-size:12px;color:var(--bk-mute);margin-top:2px}
+    .bk-legend{display:flex;gap:14px;font-size:12px;color:var(--bk-ink2);margin-top:10px;flex-wrap:wrap}
+    .bk-legend span{display:inline-flex;align-items:center;gap:5px}
+
+    .bk-bars{margin-top:12px;display:flex;flex-direction:column;gap:9px}
+    .bk-brow{display:grid;grid-template-columns:150px 1fr 44px;align-items:center;gap:10px}
+    .bk-brow .bk-nm{font-size:13px;line-height:1.3;cursor:pointer}
+    .bk-brow .bk-nm b{font-weight:700}
+    .bk-brow .bk-nm small{display:block;font-size:11px;color:var(--bk-mute)}
+    .bk-brow.bk-off .bk-nm{opacity:.45}
+    .bk-track{position:relative;height:24px;background:var(--bk-track);border-radius:4px;display:flex;gap:2px;overflow:hidden}
+    .bk-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;cursor:pointer;transition:width .35s ease,opacity .2s;min-width:0;outline-offset:-2px}
+    .bk-seg:first-child{border-radius:4px 0 0 4px}
+    .bk-seg:last-child{border-radius:0 4px 4px 0}
+    .bk-seg:hover,.bk-seg:focus-visible{filter:brightness(1.12);outline:2px solid var(--bk-ink)}
+    .bk-seg.l1{background:var(--bk-lv1);color:#0e2a4f}
+    .bk-seg.l2{background:var(--bk-lv2);color:#fff}
+    .bk-seg.l3{background:var(--bk-lv3);color:#fff}
+    @media (prefers-color-scheme: dark){.bk-seg.l1{color:#fff}.bk-seg.l3{color:#0e2a4f}}
+    .bk-brow .bk-tot{font-size:12px;color:var(--bk-mute);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .bk-brow .bk-tot b{color:var(--bk-ink);font-size:13px}
+
+    .bk-map{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+    .bk-mrow{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:6px}
+    .bk-mrow .bk-chn{font-size:11px;color:var(--bk-mute);font-weight:700}
+    .bk-cells{display:flex;flex-wrap:wrap;gap:3px}
+    .bk-cell{width:20px;height:20px;border-radius:4px;border:none;cursor:pointer;position:relative;transition:opacity .2s,transform .15s;padding:0}
+    .bk-cell.l1{background:var(--bk-lv1)}.bk-cell.l2{background:var(--bk-lv2)}.bk-cell.l3{background:var(--bk-lv3)}
+    .bk-cell.bk-dim{opacity:.13}
+    .bk-cell.bk-rd::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--bk-surface)}
+    .bk-cell.bk-nw::before{content:"";position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:var(--bk-new);border:1.5px solid var(--bk-surface)}
+    .bk-cell:hover,.bk-cell:focus-visible{transform:scale(1.25);z-index:2;outline:2px solid var(--bk-ink);outline-offset:1px}
+    .bk-mapnote{font-size:11.5px;color:var(--bk-mute);margin-top:10px;display:flex;gap:14px;flex-wrap:wrap}
+    .bk-mapnote span{display:inline-flex;align-items:center;gap:5px}
+    .bk-dotk{width:7px;height:7px;border-radius:50%;background:var(--bk-new);display:inline-block}
+    .bk-ringk{width:12px;height:12px;border-radius:3px;background:var(--bk-lv2);display:inline-flex;align-items:center;justify-content:center}
+    .bk-ringk::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--bk-surface)}
+
+    .bk-tip{position:fixed;pointer-events:none;z-index:50;background:var(--bk-ink);color:var(--bk-surface);border-radius:8px;padding:8px 11px;font-size:12px;line-height:1.45;max-width:260px;opacity:0;transition:opacity .12s;box-shadow:0 6px 20px rgba(0,0,0,.2);left:0;top:0}
+    .bk-tip b{font-size:14px;display:block}
+    .bk-tip .bk-m{opacity:.75}
+
+    .bk-listhead{display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px;gap:12px;flex-wrap:wrap}
+    .bk-listhead h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0}
+    .bk-listhead h2 span{color:var(--bk-accent)}
+    .bk-listhead .bk-ctr{display:flex;gap:8px;align-items:center}
+    .bk-seggrp{display:inline-flex;border:1px solid var(--bk-rule);border-radius:8px;overflow:hidden}
+    .bk-seggrp button{font-size:12.5px;border:none;background:var(--bk-surface);color:var(--bk-ink2);padding:5px 11px;cursor:pointer}
+    .bk-seggrp button[aria-pressed="true"]{background:var(--bk-ink);color:var(--bk-surface)}
+    .bk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;margin-top:14px}
+    .bk-card{background:var(--bk-surface);border:1px solid var(--bk-rule);border-radius:10px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;position:relative;scroll-margin-top:110px}
+    .bk-card.bk-flash{animation:bkflash 1.4s ease}
+    @keyframes bkflash{0%,40%{box-shadow:0 0 0 3px var(--bk-accent)}100%{box-shadow:0 0 0 0 transparent}}
+    .bk-card .bk-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--bk-mute)}
+    .bk-card .bk-no{font-family:var(--bk-serif);font-weight:600;color:var(--bk-gold);font-size:13px}
+    .bk-card h3{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.35;padding-right:34px;margin:0}
+    .bk-card .bk-au{font-size:13px;color:var(--bk-ink2)}
+    .bk-card .bk-hook{font-family:var(--bk-serif);font-size:14px;color:var(--bk-ink);line-height:1.65;margin:0}
+    .bk-card details{font-size:13px;color:var(--bk-ink2);line-height:1.75}
+    .bk-card summary{cursor:pointer;color:var(--bk-accent);font-size:12.5px;list-style:none}
+    .bk-card summary::-webkit-details-marker{display:none}
+    .bk-card details[open] summary{margin-bottom:4px}
+    .bk-card .bk-swap{margin-top:8px;padding:8px 10px;background:var(--bk-chip);border-radius:6px;font-size:12.5px}
+    .bk-lvb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--bk-ink2);font-weight:600}
+    .bk-lvb i{width:7px;height:7px;border-radius:50%;border:1.3px solid var(--bk-mute);display:inline-block}
+    .bk-lvb i.on{border-color:transparent}
+    .bk-lvb.l1 i.on{background:var(--bk-lv1)}.bk-lvb.l2 i.on{background:var(--bk-lv2)}.bk-lvb.l3 i.on{background:var(--bk-lv3)}
+    .bk-nwb{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--bk-new);border:1px solid var(--bk-new);border-radius:3px;padding:0 4px}
+    .bk-tick{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--bk-rule);background:var(--bk-surface);color:transparent;cursor:pointer;font-size:14px;font-weight:800;padding:0}
+    .bk-tick:hover{border-color:var(--bk-mute);color:var(--bk-mute)}
+    .bk-tick[aria-pressed="true"]{background:var(--bk-accent);border-color:var(--bk-accent);color:#fff}
+    .bk-card.bk-read{opacity:.72}
+
+    .bk-tblwrap{overflow-x:auto;margin-top:14px;border:1px solid var(--bk-rule);border-radius:10px;background:var(--bk-surface)}
+    table.bk-tbl{width:100%;border-collapse:collapse;font-size:13px}
+    .bk-tbl th{text-align:left;font-size:12px;color:var(--bk-mute);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--bk-rule);cursor:pointer;white-space:nowrap;user-select:none}
+    .bk-tbl th:hover{color:var(--bk-ink)}
+    .bk-tbl td{padding:8px 10px;border-bottom:1px solid var(--bk-rule);vertical-align:top}
+    .bk-tbl tr:last-child td{border-bottom:none}
+    .bk-tbl td.n{font-family:var(--bk-serif);color:var(--bk-gold);font-weight:600}
+    .bk-tbl td.t{font-weight:700;min-width:120px}
+    .bk-tbl td.h{color:var(--bk-ink2);font-family:var(--bk-serif);min-width:200px}
+    .bk-tbl input{width:16px;height:16px;accent-color:var(--bk-accent);cursor:pointer;margin:0}
+    .bk-empty{padding:48px 0;text-align:center;color:var(--bk-mute);font-size:14px}
+    .bk-foot{margin-top:40px;font-size:11.5px;color:var(--bk-mute);text-align:center}
+    @media (max-width:900px){.bk-grid2{grid-template-columns:1fr}.bk-stats{grid-template-columns:repeat(3,1fr)}.bk input[type=search]{width:100%}}
+    @media (max-width:520px){.bk-filters{position:static}.bk-brow{grid-template-columns:96px 1fr 46px}.bk-brow .bk-nm small{display:none}.bk-cards{grid-template-columns:1fr}.bk-head h1{font-size:26px}}
   </style>
 </head>
 <body>
@@ -1037,10 +1259,11 @@
       <div class="cat-tabs" id="catTabs" role="tablist" aria-label="카테고리">
         <button class="cat-tab" type="button" role="tab" data-cat="all" aria-selected="true">전체</button>
         <button class="cat-tab" type="button" role="tab" data-cat="productivity" aria-selected="false">Productivity <span class="cat-n">2</span></button>
-        <button class="cat-tab" type="button" role="tab" data-cat="operation" aria-selected="false">Operation Improvement <span class="cat-n">3</span></button>
-        <button class="cat-tab" type="button" role="tab" data-cat="utilities" aria-selected="false">Utilities <span class="cat-n">5</span></button>
         <button class="cat-tab" type="button" role="tab" data-cat="lifestyle" aria-selected="false">Lifestyle <span class="cat-n">1</span></button>
-        <button class="cat-tab" type="button" role="tab" data-cat="game" aria-selected="false">Games <span class="cat-n">1</span></button>
+        <button class="cat-tab" type="button" role="tab" data-cat="game" aria-selected="false">Games <span class="cat-n">2</span></button>
+        <button class="cat-tab" type="button" role="tab" data-cat="utilities" aria-selected="false">Utilities <span class="cat-n">5</span></button>
+        <button class="cat-tab" type="button" role="tab" data-cat="operation" aria-selected="false">Operation Improvement <span class="cat-n">4</span></button>
+        <button class="cat-tab" type="button" role="tab" data-cat="growth" aria-selected="false">Growth <span class="cat-n">1</span></button>
         <button class="cat-tab" type="button" role="tab" data-cat="info" aria-selected="false">Information Desk <span class="cat-n">2</span></button>
       </div>
 
@@ -1083,52 +1306,58 @@
         </div>
       </div>
 
-      <div class="cat-section" data-cat="operation">
-        <div class="section-title">Operation Improvement <span class="cat-desc">출석·설문 등 조직 운영을 돕는 앱</span></div>
+      <div class="cat-section" data-cat="lifestyle">
+        <div class="section-title">Lifestyle <span class="cat-desc">일상에 쓸모 있는 생활 정보</span></div>
         <div class="app-grid">
-            <a class="app available" href="#checkhere"
-               data-name="Checkhere 체크히어 출석체크 출석 체크 attendance 명단 참석 출결 operation improvement">
+            <a class="app available" href="#subway"
+               data-name="지하철 혼잡도 subway 지옥철 출근 퇴근 출퇴근 혼잡 사람 많은 역 서울 1호선 2호선 3호선 4호선 5호선 6호선 7호선 8호선 9호선 수인분당선 분당선 수인선 경의중앙선 공항철도 경춘선 경강선 우이신설선 신림선 교통 lifestyle">
               <div class="app-top">
-                <div class="app-icon" style="background:#eafaf1;">🙋</div>
+                <div class="app-icon" style="background:#e8f4ec;">🚇</div>
                 <div>
-                  <p class="app-name">Checkhere</p>
-                  <div class="app-cat">출석 체크</div>
+                  <p class="app-name">지하철 혼잡도</p>
+                  <div class="app-cat">교통</div>
                 </div>
               </div>
-              <p class="app-desc">팝업창에 이름을 입력하면 시간과 함께 출석이 기록되는 간단한 출석 체크 앱입니다.</p>
+              <p class="app-desc">서울 1~9호선과 수인분당·경의중앙선 등 수도권 노선의 역·시간대별 혼잡도를 공공데이터 통계로 알려 드립니다.</p>
               <div class="app-action">
                 <span class="pill">열기</span>
-                <span class="card-views" data-card-views="checkhere">조회수 <strong>–</strong></span>
+                <span class="card-views" data-card-views="subway">조회수 <strong>–</strong></span>
               </div>
             </a>
-            <a class="app available" href="#workshop"
-               data-name="본부 워크샵 설문 workshop survey 4조 사전 의견 R&D기획운영실 연구본부 One Team 협업 AI 데이터 operation improvement">
+        </div>
+      </div>
+
+      <div class="cat-section" data-cat="game">
+        <div class="section-title">Games <span class="cat-desc">잠깐 머리를 식히는 가벼운 게임</span></div>
+        <div class="app-grid">
+            <a class="app available" href="#wordsim"
+               data-name="히든 워드 hidden word 단어 유사도 게임 오늘의 단어 낱말 맞히기 퀴즈 추리 인공지능 AI games">
               <div class="app-top">
-                <div class="app-icon" style="background:#e6f3f2;">📝</div>
+                <div class="app-icon" style="background:#f1ecfe;">🎯</div>
                 <div>
-                  <p class="app-name">본부 워크샵 설문</p>
-                  <div class="app-cat">설문</div>
+                  <p class="app-name">히든 워드</p>
+                  <div class="app-cat">단어 유사도 게임</div>
                 </div>
               </div>
-              <p class="app-desc">본부 워크샵 4조 사전 의견을 수렴합니다. 제출하면 조 대표 이메일로 바로 전달됩니다.</p>
+              <p class="app-desc">단어를 넣으면 숨은 오늘의 단어와 뜻이 얼마나 가까운지 AI가 유사도로 알려 줍니다. 유사도를 따라가 정답을 맞혀 보세요.</p>
               <div class="app-action">
                 <span class="pill">열기</span>
-                <span class="card-views" data-card-views="workshop">조회수 <strong>–</strong></span>
+                <span class="card-views" data-card-views="wordsim">조회수 <strong>–</strong></span>
               </div>
             </a>
-            <a class="app available" href="#forum"
-               data-name="HR 인사이트 포럼 4조 팀프로젝트 설문 forum survey 채용 책임감 로열티 의견 취합 멘토 operation improvement">
+            <a class="app available" href="#wordsim-en"
+               data-name="히든 워드 영어 hidden word english 영단어 영어 단어 유사도 게임 오늘의 단어 맞히기 퀴즈 추리 인공지능 AI games">
               <div class="app-top">
-                <div class="app-icon" style="background:#fdf0e6;">💬</div>
+                <div class="app-icon" style="background:#e8f0fe;">🔤</div>
                 <div>
-                  <p class="app-name">HR 인사이트 포럼 4조</p>
-                  <div class="app-cat">설문</div>
+                  <p class="app-name">Hidden Word</p>
+                  <div class="app-cat">영어 단어 유사도 게임</div>
                 </div>
               </div>
-              <p class="app-desc">팀프로젝트 질문에 대한 4조 조원들의 생각을 모읍니다. 제출하면 조 대표 이메일로 바로 전달됩니다.</p>
+              <p class="app-desc">히든 워드의 영어판이에요. 영어 단어를 넣으면 숨은 오늘의 단어와 얼마나 가까운지 AI가 유사도로 알려 줍니다.</p>
               <div class="app-action">
                 <span class="pill">열기</span>
-                <span class="card-views" data-card-views="forum">조회수 <strong>–</strong></span>
+                <span class="card-views" data-card-views="wordsim-en">조회수 <strong>–</strong></span>
               </div>
             </a>
         </div>
@@ -1215,43 +1444,88 @@
         </div>
       </div>
 
-      <div class="cat-section" data-cat="lifestyle">
-        <div class="section-title">Lifestyle <span class="cat-desc">일상에 쓸모 있는 생활 정보</span></div>
+      <div class="cat-section" data-cat="operation">
+        <div class="section-title">Operation Improvement <span class="cat-desc">출석·설문 등 조직 운영을 돕는 앱</span></div>
         <div class="app-grid">
-            <a class="app available" href="#subway"
-               data-name="지하철 혼잡도 subway 지옥철 출근 퇴근 출퇴근 혼잡 사람 많은 역 서울 1호선 2호선 3호선 4호선 5호선 6호선 7호선 8호선 9호선 수인분당선 분당선 수인선 경의중앙선 공항철도 경춘선 경강선 우이신설선 신림선 교통 lifestyle">
+            <a class="app available" href="#checkhere"
+               data-name="Checkhere 체크히어 출석체크 출석 체크 attendance 명단 참석 출결 operation improvement">
               <div class="app-top">
-                <div class="app-icon" style="background:#e8f4ec;">🚇</div>
+                <div class="app-icon" style="background:#eafaf1;">🙋</div>
                 <div>
-                  <p class="app-name">지하철 혼잡도</p>
-                  <div class="app-cat">교통</div>
+                  <p class="app-name">Checkhere</p>
+                  <div class="app-cat">출석 체크</div>
                 </div>
               </div>
-              <p class="app-desc">서울 1~9호선과 수인분당·경의중앙선 등 수도권 노선의 역·시간대별 혼잡도를 공공데이터 통계로 알려 드립니다.</p>
+              <p class="app-desc">팝업창에 이름을 입력하면 시간과 함께 출석이 기록되는 간단한 출석 체크 앱입니다.</p>
               <div class="app-action">
                 <span class="pill">열기</span>
-                <span class="card-views" data-card-views="subway">조회수 <strong>–</strong></span>
+                <span class="card-views" data-card-views="checkhere">조회수 <strong>–</strong></span>
+              </div>
+            </a>
+            <a class="app available" href="#workshop"
+               data-name="본부 워크샵 설문 workshop survey 4조 사전 의견 R&D기획운영실 연구본부 One Team 협업 AI 데이터 operation improvement">
+              <div class="app-top">
+                <div class="app-icon" style="background:#e6f3f2;">📝</div>
+                <div>
+                  <p class="app-name">본부 워크샵 설문</p>
+                  <div class="app-cat">설문</div>
+                </div>
+              </div>
+              <p class="app-desc">본부 워크샵 4조 사전 의견을 수렴합니다. 제출하면 조 대표 이메일로 바로 전달됩니다.</p>
+              <div class="app-action">
+                <span class="pill">열기</span>
+                <span class="card-views" data-card-views="workshop">조회수 <strong>–</strong></span>
+              </div>
+            </a>
+            <a class="app available" href="#forum"
+               data-name="HR 인사이트 포럼 4조 팀프로젝트 설문 forum survey 채용 책임감 로열티 의견 취합 멘토 operation improvement">
+              <div class="app-top">
+                <div class="app-icon" style="background:#fdf0e6;">💬</div>
+                <div>
+                  <p class="app-name">HR 인사이트 포럼 4조</p>
+                  <div class="app-cat">설문</div>
+                </div>
+              </div>
+              <p class="app-desc">팀프로젝트 질문에 대한 4조 조원들의 생각을 모읍니다. 제출하면 조 대표 이메일로 바로 전달됩니다.</p>
+              <div class="app-action">
+                <span class="pill">열기</span>
+                <span class="card-views" data-card-views="forum">조회수 <strong>–</strong></span>
+              </div>
+            </a>
+            <a class="app available" href="#vote"
+               data-name="[4조] 질문세트 투표 HR 인사이트 포럼 팀프로젝트 vote 투표 순위 borda 질문세트 operation improvement">
+              <div class="app-top">
+                <div class="app-icon" style="background:var(--accent-soft);">🗳️</div>
+                <div>
+                  <p class="app-name">[4조] 질문세트 투표</p>
+                  <div class="app-cat">HR 인사이트 포럼 · 팀프로젝트</div>
+                </div>
+              </div>
+              <p class="app-desc">8개 질문세트 중 함께 답할 2개를 순위 투표로 정해요</p>
+              <div class="app-action">
+                <span class="pill">열기</span>
+                <span class="card-views" data-card-views="vote">조회수 <strong>–</strong></span>
               </div>
             </a>
         </div>
       </div>
 
-      <div class="cat-section" data-cat="game">
-        <div class="section-title">Games <span class="cat-desc">잠깐 머리를 식히는 가벼운 게임</span></div>
+      <div class="cat-section" data-cat="growth">
+        <div class="section-title">Growth <span class="cat-desc">배우고 성장하는 습관을 돕는 앱</span></div>
         <div class="app-grid">
-            <a class="app available" href="#wordsim"
-               data-name="히든 워드 hidden word 단어 유사도 게임 오늘의 단어 낱말 맞히기 퀴즈 추리 인공지능 AI games">
+            <a class="app available" href="#books2027"
+               data-name="독서 2027 필독서 100권 추천 도서 책 읽기 독서 목록 리딩 reading book books 아이캔유니버스 자기계발 성장 growth">
               <div class="app-top">
-                <div class="app-icon" style="background:#f1ecfe;">🎯</div>
+                <div class="app-icon" style="background:#eef4fd;">📚</div>
                 <div>
-                  <p class="app-name">히든 워드</p>
-                  <div class="app-cat">단어 유사도 게임</div>
+                  <p class="app-name">독서 2027</p>
+                  <div class="app-cat">추천 필독서 100권</div>
                 </div>
               </div>
-              <p class="app-desc">단어를 넣으면 숨은 오늘의 단어와 뜻이 얼마나 가까운지 AI가 유사도로 알려 줍니다. 유사도를 따라가 정답을 맞혀 보세요.</p>
+              <p class="app-desc">2027 추천 필독서 100권을 난이도·분야·신규 여부로 골라 보고, 읽은 책을 체크해 진도를 확인합니다.</p>
               <div class="app-action">
                 <span class="pill">열기</span>
-                <span class="card-views" data-card-views="wordsim">조회수 <strong>–</strong></span>
+                <span class="card-views" data-card-views="books2027">조회수 <strong>–</strong></span>
               </div>
             </a>
         </div>
@@ -1276,12 +1550,12 @@
               </div>
             </a>
             <a class="app available" href="#notice"
-               data-name="공지사항 공지 notice 게시판 알림 연구원 소식 안내 information desk">
+               data-name="일방향 공지 게시판 공지사항 공지 notice 게시판 알림 연구원 소식 안내 information desk">
               <div class="app-top">
                 <div class="app-icon" style="background:#e8f6ef;">📢</div>
                 <div>
-                  <p class="app-name">공지사항</p>
-                  <div class="app-cat">연구원 공지 게시판</div>
+                  <p class="app-name">일방향 공지 게시판</p>
+                  <div class="app-cat">연구원 공지사항</div>
                 </div>
               </div>
               <p class="app-desc">연구원분들께 전하는 공지와 안내를 한곳에서 확인할 수 있습니다.</p>
@@ -1838,12 +2112,13 @@
               <textarea id="ctMessage" name="message" placeholder="주제, 대상, 목적 등을 자유롭게 알려주세요." required></textarea>
             </div>
           </div>
+          <div class="hp-field" aria-hidden="true"><label>웹사이트 (비워 두세요)<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
           <button type="submit" class="contact-submit" id="contactSubmit">문의 보내기 →</button>
         </form>
       </div>
     </section>
 
-    <!-- ============ 공지사항 (일방향 게시판, 글은 admin.html 에서 작성) ============ -->
+    <!-- ============ 일방향 공지 게시판 (글은 admin.html 에서 작성) ============ -->
     <section id="view-notice" class="nt" hidden>
       <button class="back" data-nav="#store">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1855,7 +2130,7 @@
 
       <header class="app-header">
         <span class="nt-tag">NOTICE</span>
-        <h1>공지사항</h1>
+        <h1>일방향 공지 게시판</h1>
         <p>연구원분들께 전하는 공지와 안내입니다. 제목을 누르면 내용이 펼쳐집니다.</p>
         <div class="views" data-views="notice">조회수 <strong>–</strong></div>
       </header>
@@ -1967,6 +2242,7 @@
           <div data-ws-set="2"></div>
         </div>
 
+        <div class="hp-field" aria-hidden="true"><label>웹사이트 (비워 두세요)<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
         <div class="ws-submit-bar">
           <span class="ws-progress" id="wsProgress"></span>
           <button type="button" class="tool" id="wsReset">초기화</button>
@@ -2021,6 +2297,7 @@
 
         <div id="fmQuestions"></div>
 
+        <div class="hp-field" aria-hidden="true"><label>웹사이트 (비워 두세요)<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
         <div class="ws-submit-bar">
           <span class="ws-progress" id="fmProgress"></span>
           <button type="button" class="tool" id="fmReset">초기화</button>
@@ -2035,6 +2312,86 @@
         <p>보내 주신 의견은 4조 대표에게 이메일로 전달되었습니다. 취합해서 조 의견으로 정리한 뒤 공유드리겠습니다. 🙂</p>
         <button type="button" class="tool" id="fmCopyDone">보낸 답변 복사하기</button>
         <button type="button" class="tool" id="fmAgain">다시 작성하기</button>
+      </div>
+    </section>
+
+    <!-- ============ [4조] 질문세트 투표 APP VIEW ============ -->
+    <section id="view-vote" class="ws fm vt" hidden>
+      <button class="back" data-nav="#store">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        앱 목록
+      </button>
+
+      <header class="app-header">
+        <span class="ws-tag">HR 인사이트 포럼 · 팀프로젝트</span>
+        <h1>[4조] 질문세트 투표</h1>
+        <p>4조가 함께 답할 질문세트 2개를 순위 투표로 정하려고 합니다. 세트마다 <strong>세부 질문 보기</strong>를 눌러 내용을 확인할 수 있어요. 🙂</p>
+        <div class="ws-scope">
+          📌 질문세트 8개(A~H) 중 <strong>내가 답하고 싶은 4개를 골라 1~4순위</strong>를 매겨 주세요.
+          1순위 4점, 2순위 3점, 3순위 2점, 4순위 1점으로 합산해 <strong>총점 상위 2개 세트</strong>를 <span id="vtTotalText">5</span>명 모두가 답합니다.
+          많이 뽑힌 세트가 아니라, 모두가 평균적으로 가장 관심 있는 세트를 고르기 위한 방식이에요.
+          <br />📅 <strong>마감: <span id="vtDeadlineText"></span></strong>
+        </div>
+        <div class="views" data-views="vote">조회수 <strong>–</strong></div>
+      </header>
+
+      <div class="vt-seg" role="tablist" aria-label="화면">
+        <button type="button" role="tab" data-vt-tab="vote" aria-selected="true">투표하기</button>
+        <button type="button" role="tab" data-vt-tab="result" aria-selected="false">결과 집계</button>
+      </div>
+
+      <div id="vtVotePane">
+        <div class="ws-card ws-done" id="vtClosed" hidden>
+          <div class="big">⏰</div>
+          <h2>투표가 마감되었습니다</h2>
+          <p>참여해 주셔서 감사합니다. 결과는 4조 대표가 정리해서 공유드릴게요.</p>
+        </div>
+        <form id="vtForm" novalidate>
+          <div class="ws-card">
+            <label class="ws-field">
+              <span>이름 <span class="req">*</span></span>
+              <input type="text" name="name" placeholder="예: 홍길동" autocomplete="name" maxlength="40" />
+            </label>
+          </div>
+
+          <div id="vtSets"></div>
+
+          <div class="hp-field" aria-hidden="true"><label>웹사이트 (비워 두세요)<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+          <div class="vt-summary" id="vtSummary"></div>
+          <div class="ws-submit-bar">
+            <span class="ws-progress" id="vtProgress"></span>
+            <button type="button" class="tool" id="vtReset">초기화</button>
+            <button type="button" class="tool" id="vtCopy">내 투표 복사하기</button>
+            <button type="submit" class="ws-submit" id="vtSubmit">제출하기 →</button>
+          </div>
+        </form>
+
+        <div class="ws-card ws-done" id="vtDone" hidden>
+          <div class="big">🗳️</div>
+          <h2>투표가 제출됐습니다. 감사합니다!</h2>
+          <p>보내 주신 투표는 4조 대표에게 이메일로 전달되었습니다. 아래 투표 코드는 결과 집계에 쓰여요.</p>
+          <code class="vt-code" id="vtDoneCode"></code>
+          <button type="button" class="tool" id="vtCopyDone">투표 코드 복사하기</button>
+          <button type="button" class="tool" id="vtAgain">다시 투표하기</button>
+        </div>
+      </div>
+
+      <div id="vtResultPane" hidden>
+        <div class="ws-card">
+          <label class="ws-field">
+            <span>투표 코드 붙여 넣기</span>
+            <textarea class="vt-paste" id="vtPaste" spellcheck="false"
+              placeholder="메일로 받은 투표 코드를 붙여 넣으세요. 메일 본문을 통째로 붙여 넣어도 4조투표|이름|C>E>A>H 줄만 골라 냅니다."></textarea>
+          </label>
+          <div class="vt-tools">
+            <button type="button" class="tool" id="vtResultCopy">결과 복사하기</button>
+            <button type="button" class="tool" id="vtPasteClear">지우기</button>
+          </div>
+        </div>
+        <div id="vtResult"></div>
       </div>
     </section>
 
@@ -2178,8 +2535,10 @@
             <p id="hwDoneDesc"></p>
             <ul class="hw-near" id="hwNear"></ul>
             <div class="toolbar" style="margin-top:14px;">
-              <button type="button" class="tool primary" id="hwShare">결과 복사</button>
+              <button type="button" class="tool primary" id="hwMore">새 단어로 한 판 더</button>
+              <button type="button" class="tool" id="hwShare">결과 복사</button>
             </div>
+            <p class="hw-limit" id="hwLimit" hidden>오늘은 3판을 모두 했어요. 한국 시간 자정에 새 단어로 다시 만나요!</p>
           </div>
 
           <div class="hw-table-wrap" id="hwTableWrap" hidden>
@@ -2191,7 +2550,10 @@
 
           <div class="hw-foot">
             <span class="hw-next" id="hwCount"></span>
-            <button type="button" class="tool" id="hwGiveUp">포기하고 정답 보기</button>
+            <div class="toolbar" style="border-top:none;padding-top:0;margin:0;">
+              <button type="button" class="tool" id="hwBackDaily" hidden>오늘의 단어로 돌아가기</button>
+              <button type="button" class="tool" id="hwGiveUp">포기하고 정답 보기</button>
+            </div>
           </div>
         </div>
 
@@ -2199,17 +2561,187 @@
           <summary>어떻게 하나요?</summary>
           <ul>
             <li>정답은 하루에 하나, 모두에게 같은 단어입니다. 한국 시간 자정에 새 단어로 바뀝니다.</li>
+            <li>오늘의 단어를 맞히거나 포기한 뒤에는 '새 단어로 한 판 더'를 눌러 다른 단어로 이어서 할 수 있어요. 게임은 오늘의 단어를 포함해 하루 최대 3판(추가 게임 2판)까지예요. 지난 날의 단어부터 나오고, 그다음엔 추가 게임 전용 단어가 나옵니다(앞으로 나올 오늘의 단어는 나오지 않아요).</li>
             <li>유사도는 -100~100 사이 값이고, 높을수록 정답과 뜻이나 쓰임새가 가깝습니다. 정답은 100입니다.</li>
             <li>순위는 정답과 가장 가까운 단어 1,000개 안에서 몇 번째인지입니다. 1위가 정답 바로 옆 단어예요.</li>
             <li>조사·어미를 붙이지 말고 기본형으로 넣어 주세요 (사과를 → 사과, 먹었다 → 먹다). 명사와 동사·형용사 기본형 약 4만 개를 알아듣습니다.</li>
-            <li>유사도는 인공지능 단어 벡터로 계산합니다. 웹 문서와 위키백과의 방대한 한국어 텍스트에서 단어가 함께 쓰이는 맥락을 학습한 값이라, 뜻이 반대여도 같은 맥락에 자주 나오면 가깝게 나올 수 있어요.
-              (<a href="https://fasttext.cc/docs/en/crawl-vectors.html" target="_blank" rel="noopener">fastText 한국어 벡터</a>, CC BY-SA 3.0)</li>
+            <li>유사도는 방대한 텍스트를 학습한 AI가 두 단어를 아래 세 기준으로 따로 분석한 뒤 합친 값입니다.
+              <ul>
+                <li><b>의미적 거리</b>: 두 단어의 사전적 정의와 개념적 특징이 얼마나 겹치는지 봅니다.</li>
+                <li><b>문맥적 공생</b>: 두 단어가 같은 문장이나 비슷한 맥락에 얼마나 자주 함께 나오는지 봅니다.</li>
+                <li><b>관계적 구조</b>: ‘~의 일종’, ‘~의 부분’, ‘~에 쓰임’처럼 두 단어가 어떤 관계로 이어지는지 보고 유사성을 추론합니다.</li>
+              </ul>
+              그래서 뜻이 반대인 말(여름·겨울)이나 짝을 이루는 말(의사·병원)도 가깝게 나올 수 있어요.
+              (자료: <a href="https://kaikki.org/dictionary/Korean/" target="_blank" rel="noopener">위키낱말사전</a> CC BY-SA 4.0,
+              <a href="https://fasttext.cc/docs/en/crawl-vectors.html" target="_blank" rel="noopener">fastText 한국어 벡터</a> CC BY-SA 3.0,
+              <a href="https://github.com/commonsense/conceptnet-numberbatch" target="_blank" rel="noopener">ConceptNet Numberbatch</a> CC BY-SA 4.0)</li>
           </ul>
         </details>
       </div>
 
       <!-- 📌 문제 갱신 메모: 문제는 data/wordsim/ 에 135개(2026-11-25부터 하루 하나) 들어 있고, 다 쓰면 처음부터 되풀이됩니다.
            더 늘리려면 scripts/build-wordsim-data.py 의 HIDDEN 맨 뒤에 단어를 붙이고 다시 만들어 커밋하세요. -->
+    </section>
+
+    <!-- ============ 히든 워드 영어 (Hidden Word, 영어 단어 유사도 게임) ============ -->
+    <section id="view-wordsim-en" class="hw" hidden>
+      <button class="back" data-nav="#store">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        앱 목록
+      </button>
+
+      <header class="app-header">
+        <h1>Hidden Word 🔤</h1>
+        <p>영어판 히든 워드예요. 오늘의 영어 단어가 숨어 있어요. 아무 단어나 넣으면 그 단어가 정답과 얼마나 가까운지 유사도로 알려 드립니다. 유사도가 높은 쪽으로 좁혀 가며 정답을 맞혀 보세요.</p>
+        <div class="views" data-views="wordsim-en">조회수 <strong>–</strong></div>
+      </header>
+
+      <div class="hw-loading" id="heLoading">단어 자료를 불러오는 중…</div>
+
+      <div id="heApp" hidden>
+        <div class="editor-card">
+          <div class="hw-top">
+            <div class="hw-no" id="heNo"></div>
+            <div class="hw-next" id="heNext"></div>
+          </div>
+          <p class="hw-hint" id="heHint"></p>
+          <form class="hw-form" id="heForm" autocomplete="off">
+            <input type="text" id="heInput" placeholder="영어 단어 입력 (예: ocean, happy, run)" maxlength="30" autocomplete="off" autocorrect="off" lang="en"
+                   autocapitalize="off" spellcheck="false" enterkeyhint="send" />
+            <button type="submit" class="tool primary">추측</button>
+          </form>
+          <p class="hw-msg" id="heMsg"></p>
+
+          <div class="hw-done" id="heDone" hidden>
+            <h2 id="heDoneTitle"></h2>
+            <p id="heDoneDesc"></p>
+            <ul class="hw-near" id="heNear"></ul>
+            <div class="toolbar" style="margin-top:14px;">
+              <button type="button" class="tool primary" id="heMore">새 단어로 한 판 더</button>
+              <button type="button" class="tool" id="heShare">결과 복사</button>
+            </div>
+            <p class="hw-limit" id="heLimit" hidden>오늘은 3판을 모두 했어요. 한국 시간 자정에 새 단어로 다시 만나요!</p>
+          </div>
+
+          <div class="hw-table-wrap" id="heTableWrap" hidden>
+            <table class="hw-table">
+              <thead><tr><th class="n">#</th><th>단어</th><th class="s">유사도</th><th class="r">순위</th></tr></thead>
+              <tbody id="heRows"></tbody>
+            </table>
+          </div>
+
+          <div class="hw-foot">
+            <span class="hw-next" id="heCount"></span>
+            <div class="toolbar" style="border-top:none;padding-top:0;margin:0;">
+              <button type="button" class="tool" id="heBackDaily" hidden>오늘의 단어로 돌아가기</button>
+              <button type="button" class="tool" id="heGiveUp">포기하고 정답 보기</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="hw-help">
+          <summary>어떻게 하나요?</summary>
+          <ul>
+            <li>정답은 하루에 하나, 모두에게 같은 영어 단어(일반 명사)입니다. 한국 시간 자정에 새 단어로 바뀝니다.</li>
+            <li>오늘의 단어를 <b>맞히면</b> '새 단어로 한 판 더'로 다음 게임을 할 수 있어요. 게임은 오늘의 단어를 포함해 하루 최대 3판이고, 포기하면 그날 게임은 끝나요.</li>
+            <li>유사도는 -100~100 사이 값이고, 높을수록 정답과 뜻이나 쓰임새가 가깝습니다. 정답은 100입니다.</li>
+            <li>순위는 정답과 가장 가까운 단어 1,000개 안에서 몇 번째인지입니다. 1위가 정답 바로 옆 단어예요.</li>
+            <li>영어 소문자 기본형으로 넣어 주세요 (apples → apple, ran → run, happier → happy). 명사·동사·형용사 약 3만 개를 알아듣습니다.</li>
+            <li>유사도는 한국어 히든 워드와 같은 방식으로, 방대한 텍스트를 학습한 AI가 두 단어를 세 기준으로 따로 분석한 뒤 합친 값입니다.
+              <ul>
+                <li><b>의미적 거리</b>: 두 단어의 사전적 정의와 개념적 특징이 얼마나 겹치는지 봅니다.</li>
+                <li><b>문맥적 공생</b>: 두 단어가 같은 문장이나 비슷한 맥락에 얼마나 자주 함께 나오는지 봅니다.</li>
+                <li><b>관계적 구조</b>: ‘~의 일종’, ‘~의 부분’, ‘~에 쓰임’처럼 두 단어가 어떤 관계로 이어지는지 보고 유사성을 추론합니다.</li>
+              </ul>
+              (자료: <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet</a>,
+              <a href="https://fasttext.cc/docs/en/crawl-vectors.html" target="_blank" rel="noopener">fastText 영어 벡터</a> CC BY-SA 3.0,
+              <a href="https://github.com/commonsense/conceptnet-numberbatch" target="_blank" rel="noopener">ConceptNet Numberbatch</a> CC BY-SA 4.0)</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- 📌 문제 갱신 메모: 문제는 data/wordsim-en/ 에 있고(2026-11-29부터 하루 하나), 다 쓰면 처음부터 되풀이됩니다.
+           더 늘리려면 scripts/build-wordsim-en-data.py 의 HIDDEN·FREE 맨 뒤에 단어를 붙이고 다시 만들어 커밋하세요. -->
+    </section>
+
+    <!-- ============ 독서 2027 (2027 추천 필독서 100권) ============ -->
+    <!-- 자료: data/books2027.json (chap: 6개 분야, books: 100권). 읽음 체크는 이 브라우저에만 저장됩니다. -->
+    <section id="view-books2027" class="bk" hidden>
+      <button class="back" data-nav="#store">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        앱 목록
+      </button>
+
+      <header class="bk-head">
+        <div class="bk-kick">ICAN UNIVERSE · 2027 READING MAP</div>
+        <h1>2027 추천 필독서 100권</h1>
+        <p>난이도·분야·신규 여부로 골라 보고, 읽은 책은 체크해 두세요. 차트의 막대나 칸을 누르면 바로 걸러집니다.</p>
+        <div class="views" data-views="books2027">조회수 <strong>–</strong></div>
+      </header>
+
+      <div class="bk-loading" id="bkLoading">책 목록을 불러오는 중…</div>
+
+      <div id="bkBody" hidden>
+        <div class="bk-filters" role="region" aria-label="필터">
+          <div class="bk-fg" id="bkFLv"><span class="bk-lb">난이도</span></div>
+          <div class="bk-fg" id="bkFCh"><span class="bk-lb">분야</span></div>
+          <div class="bk-fg">
+            <button type="button" class="bk-chip" id="bkFNew" aria-pressed="false"><span class="bk-nwb">NEW</span> 2027 신규만</button>
+            <select id="bkFRead" aria-label="읽음 상태"><option value="all">읽음 상태: 전체</option><option value="unread">안 읽은 책</option><option value="read">읽은 책</option></select>
+            <input type="search" id="bkFQ" placeholder="제목·저자·내용 검색" aria-label="검색">
+            <button type="button" class="bk-reset" id="bkReset">초기화</button>
+          </div>
+        </div>
+
+        <section class="bk-stats" aria-label="요약">
+          <div class="bk-stat bk-hero"><div class="bk-k">표시 중</div><div class="bk-v" id="bkSShown">100<small>/ 100권</small></div></div>
+          <div class="bk-stat"><div class="bk-k"><span class="bk-sw" style="background:var(--bk-lv1)"></span>난이도 하</div><div class="bk-v" id="bkSL1">0<small>권</small></div></div>
+          <div class="bk-stat"><div class="bk-k"><span class="bk-sw" style="background:var(--bk-lv2)"></span>난이도 중</div><div class="bk-v" id="bkSL2">0<small>권</small></div></div>
+          <div class="bk-stat"><div class="bk-k"><span class="bk-sw" style="background:var(--bk-lv3)"></span>난이도 상</div><div class="bk-v" id="bkSL3">0<small>권</small></div></div>
+          <div class="bk-stat"><div class="bk-k"><span class="bk-dotk"></span>2027 신규</div><div class="bk-v" id="bkSNew">0<small>권</small></div></div>
+          <div class="bk-stat"><div class="bk-k">읽은 책 (전체 중)</div><div class="bk-v" id="bkSRead">0<small>/ 100</small></div></div>
+        </section>
+
+        <section class="bk-grid2">
+          <div class="bk-panel">
+            <h2>분야별 난이도 분포</h2>
+            <div class="bk-sub">막대 조각을 누르면 그 분야·난이도만 보입니다. 회색 바탕은 분야 전체 권수.</div>
+            <div class="bk-legend"><span><i class="bk-sw" style="background:var(--bk-lv1)"></i>하</span><span><i class="bk-sw" style="background:var(--bk-lv2)"></i>중</span><span><i class="bk-sw" style="background:var(--bk-lv3)"></i>상</span></div>
+            <div class="bk-bars" id="bkBars"></div>
+          </div>
+          <div class="bk-panel">
+            <h2>100권 한눈에 보기</h2>
+            <div class="bk-sub">한 칸이 한 권. 색은 난이도, 흐린 칸은 필터에서 빠진 책. 누르면 해당 책으로 이동합니다.</div>
+            <div class="bk-map" id="bkMap"></div>
+            <div class="bk-mapnote"><span><i class="bk-sw" style="background:var(--bk-lv1)"></i>하</span><span><i class="bk-sw" style="background:var(--bk-lv2)"></i>중</span><span><i class="bk-sw" style="background:var(--bk-lv3)"></i>상</span><span><span class="bk-dotk"></span>2027 신규</span><span><span class="bk-ringk"></span>읽음</span></div>
+          </div>
+        </section>
+
+        <div class="bk-listhead">
+          <h2><span id="bkLCount">100</span>권</h2>
+          <div class="bk-ctr">
+            <select id="bkSort" aria-label="정렬">
+              <option value="no">번호순</option>
+              <option value="easy">쉬운 책부터</option>
+              <option value="hard">어려운 책부터</option>
+              <option value="title">제목 가나다순</option>
+              <option value="author">저자 가나다순</option>
+            </select>
+            <div class="bk-seggrp" role="group" aria-label="보기 방식">
+              <button type="button" id="bkVCard" aria-pressed="true">카드</button><button type="button" id="bkVTable" aria-pressed="false">표</button>
+            </div>
+          </div>
+        </div>
+        <div id="bkList"></div>
+      </div>
+      <div class="bk-foot">원본: 『2027 추천 필독서 100권』(아이캔유니버스). 읽음 체크는 이 브라우저에만 저장됩니다.</div>
+      <div class="bk-tip" id="bkTip" role="tooltip"></div>
     </section>
   </div>
 
@@ -2271,9 +2803,12 @@
       contact: document.getElementById('view-contact'),
       workshop: document.getElementById('view-workshop'),
       forum: document.getElementById('view-forum'),
+      vote: document.getElementById('view-vote'),
       subway: document.getElementById('view-subway'),
       wordsim: document.getElementById('view-wordsim'),
       notice: document.getElementById('view-notice'),
+      'wordsim-en': document.getElementById('view-wordsim-en'),
+      books2027: document.getElementById('view-books2027'),
       'workshop-lock': document.getElementById('view-workshop-lock'),
     };
 
@@ -2307,7 +2842,9 @@
       }
       countView(target);
       if (target === 'subway') sbOpen();
-      if (target === 'wordsim') hwOpen();
+      if (target === 'wordsim') hwKo.open();
+      if (target === 'wordsim-en') hwEn.open();
+      if (target === 'books2027') bk.open(); else bk.hideTip();
       if (target === 'notice') ntOpen();
     }
 
@@ -2442,7 +2979,7 @@
     }
     window.addEventListener('hashchange', route);
 
-    /* ============ 공지사항 ============
+    /* ============ 일방향 공지 게시판 ============
        공지는 Views.gs 웹앱(VIEWS_ENDPOINT)의 notices=1 로 받아 옵니다 (읽기 전용).
        글쓰기·수정·삭제는 admin.html 의 '공지' 탭에서 합니다.
        마지막으로 받은 목록은 이 브라우저에 저장해 두었다가, 다음에 열 때 먼저 보여 줍니다. */
@@ -3790,7 +4327,7 @@
       if (res.ok) {
         showToast('출석체크가 완료되었습니다!');
       } else {
-        showToast('출석이 되지 않았습니다. 구글 스프레드시트에서 출석체크해 주세요. (문의: 김동환 님)');
+        showToast('출석이 되지 않았습니다. 구글 스프레드시트에서 출석체크해 주세요. (문의: 담당자)');
       }
     });
 
@@ -3810,6 +4347,7 @@
     function contactData() {
       const data = {};
       CONTACT_FIELDS.forEach(([key]) => { data[key] = contactForm.elements[key].value.trim(); });
+      data.website = contactForm.elements.website.value;  // 허니팟 (사람은 비워 둠)
       return data;
     }
 
@@ -3854,7 +4392,7 @@
         contactForm.reset();
         showToast('문의가 전송되었습니다. 곧 연락드릴게요!');
       } else {
-        showToast('전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        showToast(res.limited ? res.error : '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
       }
     });
 
@@ -3995,6 +4533,7 @@
         name: wsForm.elements.name.value.trim(),
         team: wsForm.elements.team.value,
         topic: wsTopic(),
+        website: wsForm.elements.website.value,  // 허니팟 (사람은 비워 둠)
       });
       wsActive().forEach((ta) => data.set(ta.dataset.key, ta.value.trim()));
 
@@ -4015,7 +4554,9 @@
         wsDone.hidden = false;
         window.scrollTo(0, 0);
       } else {
-        showToast('제출에 실패했습니다. 잠시 후 다시 시도해 주세요. (작성 내용은 그대로 남아 있어요)');
+        showToast(res.closed ? '설문이 마감되었습니다. 참여해 주셔서 감사합니다.'
+          : res.limited ? res.error + ' (작성 내용은 그대로 남아 있어요)'
+          : '제출에 실패했습니다. 잠시 후 다시 시도해 주세요. (작성 내용은 그대로 남아 있어요)');
       }
     });
 
@@ -4221,6 +4762,7 @@
         org: fmForm.elements.org.value.trim(),
         qs: JSON.stringify(FM_ITEMS.map(({ key, no, title, group, part }) => ({
           no: no.replace(/\.$/, ''), title: `${title} (${group.no} · ${part.label.replace(/^\S+\s/, '')})`, answer: fmAnswer(key).trim() }))),
+        website: fmForm.elements.website.value,  // 허니팟 (사람은 비워 둠)
       });
 
       fmSubmit.disabled = true;
@@ -4241,13 +4783,522 @@
         fmDone.hidden = false;
         window.scrollTo(0, 0);
       } else {
-        showToast('제출에 실패했습니다. 잠시 후 다시 시도해 주세요. (작성 내용은 그대로 남아 있어요)');
+        showToast(res.closed ? '설문이 마감되었습니다. 참여해 주셔서 감사합니다.'
+          : res.limited ? res.error + ' (작성 내용은 그대로 남아 있어요)'
+          : '제출에 실패했습니다. 잠시 후 다시 시도해 주세요. (작성 내용은 그대로 남아 있어요)');
       }
     });
 
     fmLoad();
     fmRender();
 
+
+    /* ============ [4조] 질문세트 투표 ============ */
+    // 제출 메일은 포럼 설문과 같은 경로(WORKSHOP_ENDPOINT, form=forum4 → Forum.gs handleForum)로 보냅니다.
+    // 서버는 고치지 않았고, 투표 내용은 qs 문항 목록에 담아 보냅니다(소속 칸에 '질문세트 투표'를 넣어 메일 제목에서 구분).
+    // 결과 집계는 조 대표가 메일에서 '4조투표|이름|C>E>A>H' 코드를 모아 '결과 집계' 탭에 붙여 넣어 계산합니다.
+    /* vt-pure-start */
+    const VOTE_TOTAL = 5;                 // 투표 인원 (조원 수)
+    const VOTE_POINTS = [4, 3, 2, 1];     // 1~4순위 점수
+    const SETS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+    const VOTE_PREFIX = '4조투표';
+
+    // votes: [{ name: '홍길동', ranks: ['C','E','A','H'] }, ...]  (이름 중복 제거 후)
+    function tallyVotes(votes) {
+      const rows = SETS.map((id) => ({ id, score: 0, picks: 0, byRank: [0, 0, 0, 0] }));
+      const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+      for (const v of votes) {
+        v.ranks.forEach((id, i) => {
+          const r = byId[id];
+          r.score += VOTE_POINTS[i];
+          r.picks += 1;
+          r.byRank[i] += 1;
+        });
+      }
+      rows.sort((a, b) =>
+        b.score - a.score || b.picks - a.picks || b.byRank[0] - a.byRank[0] || a.id.localeCompare(b.id));
+      // 정렬 키(점수·인원·1순위)가 모두 같은 이웃은 tie=true 표시
+      rows.forEach((r, i) => {
+        const same = (o) => o && o.score === r.score && o.picks === r.picks && o.byRank[0] === r.byRank[0];
+        r.tie = !!(same(rows[i - 1]) || same(rows[i + 1]));
+      });
+      const n = votes.length || 1;
+      rows.forEach((r) => (r.avg = +(r.score / n).toFixed(2)));
+      return rows;
+    }
+
+    function sameKey(a, b) {
+      return !!(a && b && a.score === b.score && a.picks === b.picks && a.byRank[0] === b.byRank[0]);
+    }
+
+    function uncovered(votes, selectedIds) {
+      return votes.filter((v) => !v.ranks.some((id) => selectedIds.includes(id))).map((v) => v.name);
+    }
+
+    // 투표 코드 한 줄: 4조투표|이름|C>E>A>H
+    function voteCode(name, ranks) {
+      return `${VOTE_PREFIX}|${String(name).replace(/[|\r\n]+/g, ' ').trim()}|${ranks.join('>')}`;
+    }
+
+    // 붙여 넣은 글에서 투표 코드만 골라 검증합니다. 같은 이름은 마지막 투표만 씁니다.
+    function parseVotes(text) {
+      const re = new RegExp(VOTE_PREFIX + '\\|([^|\\r\\n]*)\\|([^\\s|]*)', 'g');
+      const byName = new Map();
+      const warnings = [];
+      let found = 0;
+      let dup = 0;
+      let m;
+      while ((m = re.exec(String(text || '')))) {
+        found++;
+        const raw = m[0];
+        const name = m[1].trim();
+        const ranks = m[2].split('>').map((s) => s.trim().toUpperCase()).filter((s) => s);
+        let why = '';
+        if (!name) why = '이름이 없습니다';
+        else if (ranks.length !== 4) why = `세트가 ${ranks.length}개입니다 (4개여야 해요)`;
+        else if (ranks.some((id) => !SETS.includes(id))) why = '잘못된 세트 문자가 있습니다 (A~H만 가능)';
+        else if (new Set(ranks).size !== 4) why = '같은 세트가 두 번 들어 있습니다';
+        if (why) { warnings.push({ raw, why }); continue; }
+        if (byName.has(name)) { dup++; byName.delete(name); }
+        byName.set(name, { name, ranks });
+      }
+      return { votes: [...byName.values()], warnings, dup, found };
+    }
+
+    // 최종 2개 세트와 포함도 점검(자동으로 바꾸지 않고 참고로만 보여 줌)
+    function voteSummary(votes) {
+      const rows = tallyVotes(votes);
+      const [r0, r1, r2] = rows;
+      const tie2 = sameKey(r1, r2);   // 2위와 3위가 정렬 키까지 같으면 조 논의로 결정
+      const miss = uncovered(votes, [r0.id, r1.id]);
+      const alt = [
+        { out: r1.id, in: r2.id, miss: uncovered(votes, [r0.id, r2.id]) },
+        { out: r0.id, in: r2.id, miss: uncovered(votes, [r2.id, r1.id]) },
+      ];
+      return { rows, selected: [r0.id, r1.id], third: r2, tie2, miss, alt };
+    }
+
+    function resultText(votes, total = VOTE_TOTAL) {
+      const { rows, miss, alt, tie2 } = voteSummary(votes);
+      const lines = [
+        `[4조 질문세트 투표 결과] 투표 ${votes.length}/${total}명`,
+        `선정: ${rows[0].id}(${rows[0].score}점), ${rows[1].id}(${rows[1].score}점)`,
+        `3위: ${rows[2].id}(${rows[2].score}점)`,
+        `미포함 인원: ${miss.length}명` + (miss.length ? ` (${miss.join(', ')})` : ''),
+      ];
+      if (miss.length) {
+        alt.filter((a) => a.miss.length < miss.length)
+          .forEach((a) => lines.push(`참고: ${a.out} 대신 ${a.in}로 바꾸면 미포함 ${a.miss.length}명`));
+      }
+      if (tie2) lines.push(`※ 2위 동점(${rows[1].id}·${rows[2].id}): 조 논의로 결정`);
+      return lines.join('\n');
+    }
+    /* vt-pure-end */
+
+    // 질문세트 데이터 (문구는 바꾸지 않습니다). core: 핵심 문항, group: 세트 A의 소제목
+    const VOTE_SETS = [
+      {
+        id: 'A', title: '채용할 때 "책임감"과 "로열티"를 어떻게 측정할까?',
+        desc: '어떤 지원자가 책임감 있는 사람인지, 어떤 지원자가 조직에 로열티를 가질 사람인지를 어떻게 확인할 수 있을지가 고민입니다. 면접 질문, 과제, 평판 조회, 경험 사례 등 무엇이든 좋아요. 아래에서 책임감과 로열티를 나눠서 여쭤봅니다.',
+        subs: [
+          { group: '① 책임감 · 책임감 있는 지원자를 어떻게 알아볼까?', no: 'A-1', text: '우리가 말하는 "책임감"은 어떤 행동으로 드러날까요?', hint: '예: 맡은 일을 끝까지 마무리한다, 문제가 생기면 먼저 알린다, 실수를 인정하고 바로잡는다' },
+          { group: '① 책임감 · 책임감 있는 지원자를 어떻게 알아볼까?', no: 'A-2', core: true, text: '지원자의 책임감을 확인할 수 있는 방법은?', hint: '면접 질문, 과제, 평판 조회 등. 효과적인 질문 예시가 있다면 함께 적어 주세요.' },
+          { group: '① 책임감 · 책임감 있는 지원자를 어떻게 알아볼까?', no: 'A-3', text: '채용 때 책임감을 잘 판단했던(또는 빗나갔던) 경험이 있나요?', hint: '직접 겪었거나 들은 사례. 무엇을 보고 판단했고 입사 뒤 어땠는지' },
+          { group: '① 책임감 · 책임감 있는 지원자를 어떻게 알아볼까?', no: 'A-4', text: '책임감을 측정할 때 주의할 점이나 한계는?', hint: '준비된 모범 답변, 면접관의 편향, 짧은 면접으로 알기 어려운 점 등' },
+          { group: '② 로열티 · 조직에 로열티를 가질 지원자를 어떻게 알아볼까?', no: 'A-5', text: '우리가 기대하는 "로열티"는 어떤 모습일까요?', hint: '예: 오래 함께 일하는 것, 회사 일을 내 일처럼 여기는 것, 어려울 때도 함께하는 것' },
+          { group: '② 로열티 · 조직에 로열티를 가질 지원자를 어떻게 알아볼까?', no: 'A-6', core: true, text: '로열티를 가질 지원자를 가늠할 수 있는 신호나 방법은?', hint: '지원 동기, 이직 이력, 회사·직무에 대한 이해, 가치관 적합도, 면접 질문 등' },
+          { group: '② 로열티 · 조직에 로열티를 가질 지원자를 어떻게 알아볼까?', no: 'A-7', text: '채용 때 로열티를 잘 판단했던(또는 빗나갔던) 경험이 있나요?', hint: '직접 겪었거나 들은 사례. 무엇을 보고 판단했고 입사 뒤 어땠는지' },
+          { group: '② 로열티 · 조직에 로열티를 가질 지원자를 어떻게 알아볼까?', no: 'A-8', text: '로열티를 측정할 때 주의할 점이나 한계는?', hint: '이직이 흔해진 요즘 로열티 의미의 변화, 이직 이력만으로 판단하는 위험 등' },
+        ],
+      },
+      {
+        id: 'B', title: '생성형AI가 들어온 뒤, 내 HR 업무는 실제로 무엇이 달라졌나?',
+        desc: "'AI를 업무에 얹는 것'과 '일을 다시 설계하는 것'은 다르다는 이야기에서 출발한 질문입니다. 거창한 사례가 아니어도 괜찮아요.",
+        subs: [
+          { no: 'B-1', core: true, text: 'AI로 시간이 눈에 띄게 줄어든 HR 업무는 무엇인가요?', hint: '예: 리더십·조직 서베이 기획과 분석, 교육자료 제작, JD 작성, 공지·메일, 면접 질문 준비' },
+          { no: 'B-2', text: '그렇게 아낀 시간은 지금 어디에 쓰이고 있나요?', hint: '예: 육성·코칭 같은 더 중요한 일, 그냥 다른 잡무로 채워짐, 아직 모르겠음' },
+          { no: 'B-3', text: "AI를 '얹었을 뿐'이라고 느낀 순간과, 일 자체를 '다시 짰다'고 느낀 순간이 있나요?", hint: '예: 같은 보고서를 더 빨리 만들 뿐인 경우 vs 보고서가 필요 없어진 경우' },
+          { no: 'B-4', text: '업무를 다시 설계했을 때 그 효과는 어떻게 측정할 수 있을까요?', hint: '예: 소요 시간, 품질, 구성원 만족, 의사결정 속도. 측정해 본 경험이나 아이디어' },
+        ],
+      },
+      {
+        id: 'C', title: '도구는 들어왔는데, 일하는 방식은 왜 그대로일까?',
+        desc: 'AI, Google Workspace, Slack 같은 도구를 도입해도 업무방식 변화로 바로 이어지지 않는다는 문제의식입니다.',
+        subs: [
+          { no: 'C-1', text: 'AI·협업툴 도입 뒤 실제로 달라진 행동이 있다면 하나만 꼽아 주세요.', hint: '예: 회의록이 사라짐, 보고 단계가 줄어듦, 오히려 그대로임' },
+          { no: 'C-2', core: true, text: '잘 쓰는 조직(팀)과 그렇지 않은 조직은 무엇이 달랐나요?', hint: '예: 리더가 먼저 써 봄, 써도 된다는 분위기, 업무 규칙이 바뀜' },
+          { no: 'C-3', core: true, text: '제도, 리더의 행동, 구성원의 습관, 변화관리 가운데 하나만 고른다면 무엇이 가장 중요했나요? 왜 그런가요?' },
+          { no: 'C-4', text: '구성원이 AI 앞에서 가장 불안해하는 것은 무엇이고, 조직은 거기에 답하고 있나요?', hint: '예: 왜 회사에 중요한지, 내 하루가 어떻게 바뀌는지, 내 역할은 어떻게 되는지' },
+          { no: 'C-5', text: "현업 관리자는 변화의 '통역사'였나요, 병목이었나요?", hint: '예: 팀원에게 AI를 설명해 준 관리자, 오히려 불안해서 막은 관리자' },
+        ],
+      },
+      {
+        id: 'D', title: "왜 지금 '직무'가 아니라 '스킬'인가?",
+        desc: '스킬 기반 HR의 Why를 묻는 질문입니다. 회사마다 현황이 다르니, 다섯 회사의 상황을 나란히 놓는 것만으로도 좋은 재료가 됩니다.',
+        subs: [
+          { no: 'D-1', core: true, text: '우리 회사에는 스킬 체계(스킬 사전, 직무별 스킬)가 있나요? 있다면 어디에 쓰이나요?', hint: "예: 채용, 교육, 평가, 보상, 배치·로테이션. 없다면 '없음'도 좋은 답입니다" },
+          { no: 'D-2', text: '기존의 직무·역량 체계로는 풀리지 않던 문제가 있었나요?', hint: '예: 직무기술서 밖의 일을 하는 사람이 많음, 같은 직함인데 하는 일이 다름, 부서 경계를 넘는 일' },
+          { no: 'D-3', text: "현장에서 '역량'과 '스킬'은 어떻게 다르게 쓰이나요? 둘이 겹쳐서 혼선이 생긴 적이 있나요?" },
+          { no: 'D-4', text: '우리 조직이 스킬 기반으로 간다면, 그 이유를 한 문장으로 말해 본다면?', hint: '예: 변화에 빠르게 대응하려고, 내부 이동을 늘리려고, 육성의 방향을 잡으려고' },
+        ],
+      },
+      {
+        id: 'E', title: '스킬 기반 HR은 HRD만으로 될까?',
+        desc: '교육 관점에서 스킬 체계를 만들었지만, 교육만으로는 스킬이 현업에서 쓰이지 않았고 기존 역량 체계와도 겹쳐 결국 HR 전반의 전환이 필요하다는 결론에 이른 경험에서 나온 질문입니다.',
+        subs: [
+          { no: 'E-1', core: true, text: '교육으로 키운 스킬이 현업에서 쓰이지 않았던 경험이 있나요? 무엇이 가로막았나요?', hint: '예: 평가·보상에 반영되지 않음, 배치가 따라오지 않음, 현업 리더의 무관심' },
+          { no: 'E-2', text: '평가, 보상, 로테이션 가운데 스킬과 가장 먼저 연결해야 할 것은 무엇이라고 보나요?' },
+          { no: 'E-3', text: "보상을 설계할 때 '핵심인재(핵심 스킬 보유자) 차등'과 '소속감·협력 중심의 고른 보상' 중 우리 업종과 조직은 어느 쪽인가요?", hint: '예: 인재 간 격차가 큰 업종은 차등, 협업이 중요한 업종은 고르게' },
+          { no: 'E-4', text: 'HR 밖에서 누가 함께 움직여야 스킬 전환이 될까요?', hint: '예: 경영진, 현업 리더, 재무, 전략, 구성원 본인' },
+          { no: 'E-5', text: '처음부터 다시 시작한다면, 어디부터 손대겠어요?', hint: '예: 가장 아픈 곳, 가장 쉬운 곳, 한 직군만 먼저' },
+        ],
+      },
+      {
+        id: 'F', title: '스킬 기반 HR의 어느 자리에 생성형AI를 놓을까?',
+        desc: '',
+        subs: [
+          { no: 'F-1', core: true, text: '스킬 정의, 진단, 육성, 배치, 보상 중 AI가 가장 큰 도움이 될 단계는 어디인가요?' },
+          { no: 'F-2', text: '직접 써 봤거나, 써 보고 싶은 사례가 있나요?', hint: '예: 이력서·업무기록에서 스킬 추출, 경력개발 AI 비서, 피드백 종합, 스킬 수요 예측' },
+          { no: 'F-3', text: 'AI에게 맡기면 안 되는 HR 판단은 무엇인가요?', hint: '예: 평가의 최종 판단, 공감이 필요한 면담, 편향이 생길 수 있는 선발' },
+          { no: 'F-4', text: '구성원이 자신의 스킬 데이터를 내놓으려면 무엇이 보장되어야 할까요?', hint: '예: 어디에 쓰는지 투명하게 알림, 나에게 돌아오는 혜택, 자기 보고의 신뢰성 검증' },
+        ],
+      },
+      {
+        id: 'G', title: 'AI 시대, 어떤 스킬을 측정하고 어떤 스킬을 길러야 할까?',
+        desc: '하드스킬(무엇을 할 수 있나), 소프트스킬(어떻게 함께 해내나), 메타스킬(어떻게 새로 배우고 바뀌나)을 비교한 논의에서 나온 질문입니다.',
+        subs: [
+          { no: 'G-1', text: '세 가지 중 앞으로 무게가 가장 커질 것은 무엇이라고 보나요? 현장에서 그렇게 느낀 장면이 있나요?' },
+          { no: 'G-2', core: true, text: "스킬 체계에 넣어 '측정'할 것과, 측정보다 '육성'의 영역으로 둘 것을 어떻게 나누면 좋을까요?" },
+          { no: 'G-3', text: '학습민첩성 같은 메타스킬은 채용이나 배치에서 어떻게 알아볼 수 있을까요?', hint: '예: "새로 배워서 해낸 경험"을 묻는 질문, 직무 전환 이력, 성찰 기록' },
+          { no: 'G-4', text: 'AI 역량처럼 밖에서 사 올 수 있는 것과, 조직 안의 사람이 직접 전해야 하는 것은 각각 무엇일까요?', hint: '예: 일하는 방식, 기본기, 우리 회사의 이야기' },
+        ],
+      },
+      {
+        id: 'H', title: 'AI 시대, HR과 HRer의 역할은 어떻게 다시 쓰일까?',
+        desc: "아티클의 마무리가 될 질문입니다. 조직이 아니라 '나'를 기준으로 답해 주세요.",
+        subs: [
+          { no: 'H-1', text: 'HR은 조직의 AI 전환을 이끄는 동시에 자기 일도 바꿔야 합니다. 우리 HR은 지금 어느 쪽에 더 가까운가요?' },
+          { no: 'H-2', text: '채용에서 육성으로 HR의 무게중심이 옮겨가고 있다는 말에 동의하나요? 체감한 장면이 있나요?' },
+          { no: 'H-3', core: true, text: 'HRer로서 나는 지금 어떤 스킬을 새로 배우고 있나요? 혹은 배워야 한다고 느끼나요?' },
+          { no: 'H-4', text: '지금 서 있는 자리에서 내일 당장 바꿔 볼 수 있는 한 가지는 무엇인가요?' },
+        ],
+      },
+    ];
+    const vtSetById = Object.fromEntries(VOTE_SETS.map((s) => [s.id, s]));
+
+    const VT_KEY = 'happs-vote-4jo-v1';                  // 작성 중인 투표(이름·순위)
+    const VT_RESULT_KEY = 'happs-vote-4jo-results-v1';   // 결과 집계 탭에 붙여 넣은 글
+
+    const vtForm = document.getElementById('vtForm');
+    const vtSubmit = document.getElementById('vtSubmit');
+    const vtDone = document.getElementById('vtDone');
+    const vtPaste = document.getElementById('vtPaste');
+    const vtEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let vtRanks = [null, null, null, null];   // vtRanks[i] = (i+1)순위 세트 문자
+    let vtLastCode = '';
+
+    document.getElementById('vtTotalText').textContent = VOTE_TOTAL;
+
+    // 투표 마감 (한국 시간). 이 시각부터 제출 버튼이 막히고 마감 안내가 뜹니다. 결과 집계 탭은 계속 쓸 수 있습니다.
+    // null 이면 마감 없이 계속 받습니다. 마감을 다시 걸려면 new Date('2026-12-31T23:59:59+09:00') 처럼 날짜를 넣으세요.
+    // (12/8 23:59 마감이었다가 2026-12-14에 계속 열어 두기로 함. 서버는 forum 설문과 같이 쓰므로 막지 않습니다.)
+    const VOTE_DEADLINE = null;
+    const vtClosed = () => !!VOTE_DEADLINE && Date.now() > VOTE_DEADLINE.getTime();
+    document.getElementById('vtDeadlineText').textContent = (() => {
+      if (!VOTE_DEADLINE) return '따로 없음 (계속 받습니다)';
+      const d = new Date(VOTE_DEADLINE.getTime() + 9 * 3600 * 1000);   // 한국 시간으로 표시
+      return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${'일월화수목금토'[d.getUTCDay()]}) `
+        + `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}까지`;
+    })();
+
+    // 세트 카드 8개
+    const vtBox = document.getElementById('vtSets');
+    VOTE_SETS.forEach((set) => {
+      const card = document.createElement('div');
+      card.className = 'ws-card q';
+      card.dataset.set = set.id;
+      let groups = '';
+      let lastGroup = null;
+      set.subs.forEach((q) => {
+        if (q.group && q.group !== lastGroup) groups += `<div class="vt-group">${vtEsc(q.group)}</div>`;
+        lastGroup = q.group || null;
+        groups += `<div class="ws-q"><div class="ws-q-title"><span class="ws-q-no">${vtEsc(q.no)}.</span>`
+          + `<span>${vtEsc(q.text)}</span>${q.core ? '<span class="vt-core" title="핵심 문항">핵심</span>' : ''}</div>`
+          + (q.hint ? `<div class="ws-hint">${vtEsc(q.hint)}</div>` : '') + '</div>';
+      });
+      card.innerHTML = `<span class="vt-badge" hidden></span>
+        <div class="vt-set-top">
+          <div class="vt-set-main">
+            <div class="ws-q-title"><span class="ws-q-no">${set.id}</span><span>${vtEsc(set.title)}</span></div>
+            ${set.desc ? `<div class="ws-hint">${vtEsc(set.desc)}</div>` : ''}
+          </div>
+          <div class="vt-ranks" role="group" aria-label="세트 ${set.id} 순위">
+            <span class="vt-ranks-label">순위</span>
+            ${VOTE_POINTS.map((p, i) => `<button type="button" class="tool" data-rank="${i}" aria-pressed="false" title="${i + 1}순위 (${p}점)">${i + 1}</button>`).join('')}
+          </div>
+        </div>
+        <details class="vt-subs"><summary>세부 질문 보기 (${set.subs.length}개)</summary>${groups}</details>`;
+      vtBox.appendChild(card);
+    });
+
+    function vtCount() { return vtRanks.filter(Boolean).length; }
+
+    function vtRender() {
+      vtBox.querySelectorAll('.ws-card.q').forEach((card) => {
+        const i = vtRanks.indexOf(card.dataset.set);
+        card.classList.toggle('on', i >= 0);
+        const badge = card.querySelector('.vt-badge');
+        badge.hidden = i < 0;
+        badge.textContent = i >= 0 ? `${i + 1}순위` : '';
+        card.querySelectorAll('[data-rank]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.rank) === i)));
+      });
+      document.getElementById('vtSummary').innerHTML = vtRanks
+        .map((id, i) => `${i + 1}순위 ` + (id ? `<span class="on">${id}</span>` : '<span class="off">—</span>'))
+        .join(' · ');
+      const n = vtCount();
+      document.getElementById('vtProgress').innerHTML = `<strong>${n}</strong> / 4 순위 선택`;
+      const closed = vtClosed();
+      vtSubmit.disabled = closed || n < 4;
+      vtSubmit.textContent = closed ? '투표 마감' : '제출하기 →';
+      vtSubmit.title = closed ? '투표가 마감되었습니다' : n < 4 ? '4개 세트에 1~4순위를 모두 매겨야 제출할 수 있어요' : '';
+      document.getElementById('vtClosed').hidden = !closed || !vtDone.hidden;
+      vtForm.querySelectorAll('[data-rank], input[name="name"]').forEach((el) => { el.disabled = closed; });
+    }
+
+    function vtSave() {
+      try { localStorage.setItem(VT_KEY, JSON.stringify({ name: vtForm.elements.name.value, ranks: vtRanks })); } catch (e) {}
+    }
+
+    function vtLoad() {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem(VT_KEY) || 'null'); } catch (e) {}
+      if (!d) return;
+      vtForm.elements.name.value = d.name || '';
+      if (Array.isArray(d.ranks) && d.ranks.length === 4) {
+        vtRanks = d.ranks.map((id) => (SETS.includes(id) ? id : null));
+        // 같은 세트가 두 순위에 들어 있으면 앞 순위만 남김
+        vtRanks = vtRanks.map((id, i) => (id && vtRanks.indexOf(id) === i ? id : null));
+      }
+    }
+
+    function vtClear() {
+      try { localStorage.removeItem(VT_KEY); } catch (e) {}
+      vtForm.reset();
+      vtRanks = [null, null, null, null];
+      vtForm.querySelectorAll('.invalid').forEach((el) => el.classList.remove('invalid'));
+      vtRender();
+    }
+
+    vtBox.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-rank]');
+      if (!btn) return;
+      const id = btn.closest('[data-set]').dataset.set;
+      const r = Number(btn.dataset.rank);
+      if (vtRanks[r] === id) {
+        vtRanks[r] = null;                       // 같은 버튼을 다시 누르면 해제
+      } else {
+        vtRanks = vtRanks.map((x) => (x === id ? null : x));   // 이 세트의 이전 순위는 비움
+        vtRanks[r] = id;                         // 이 순위를 가졌던 다른 세트에서는 빠짐
+      }
+      vtSave();
+      vtRender();
+    });
+
+    vtForm.addEventListener('input', (e) => {
+      e.target.classList.remove('invalid');
+      vtSave();
+    });
+
+    function vtMyText() {
+      const name = vtForm.elements.name.value.trim();
+      const lines = ['[HR 인사이트 포럼 4조] 질문세트 투표', '이름: ' + (name || '-'), ''];
+      vtRanks.forEach((id, i) => {
+        lines.push(`${i + 1}순위 (${VOTE_POINTS[i]}점): ` + (id ? `${id}. ${vtSetById[id].title}` : '—'));
+      });
+      lines.push('', '투표 코드: ' + voteCode(name || '-', vtRanks));
+      return lines.join('\n');
+    }
+
+    async function vtCopyText(text, msg) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const t = document.createElement('textarea');
+        t.value = text;
+        t.style.position = 'fixed';
+        t.style.opacity = '0';
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand('copy');
+        t.remove();
+      }
+      showToast(msg);
+    }
+
+    document.getElementById('vtReset').addEventListener('click', () => {
+      if (window.confirm('이름과 순위를 모두 지울까요?')) vtClear();
+    });
+    document.getElementById('vtCopy').addEventListener('click', () => {
+      if (vtCount() < 4) { showToast('4개 세트에 1~4순위를 모두 매겨 주세요'); return; }
+      vtCopyText(vtMyText(), '내 투표를 클립보드에 복사했어요');
+    });
+    document.getElementById('vtCopyDone').addEventListener('click', () => vtCopyText(vtLastCode, '투표 코드를 복사했어요'));
+    document.getElementById('vtAgain').addEventListener('click', () => {
+      vtDone.hidden = true;
+      vtForm.hidden = false;
+      vtRender();
+      window.scrollTo(0, 0);
+    });
+
+    vtForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameEl = vtForm.elements.name;
+      const name = nameEl.value.replace(/[|\r\n]+/g, ' ').trim();
+      if (!name) {
+        nameEl.classList.add('invalid');
+        nameEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        nameEl.focus({ preventScroll: true });
+        showToast('이름을 적어 주세요.');
+        return;
+      }
+      if (vtClosed()) { vtRender(); showToast('투표가 마감되었습니다. 참여해 주셔서 감사합니다.'); return; }
+      if (vtCount() < 4) { showToast('4개 세트에 1~4순위를 모두 매겨 주세요'); return; }
+      if (!WORKSHOP_ENDPOINT) { showToast('아직 메일 전송이 연결되지 않았어요. 관리자에게 알려 주세요.'); return; }
+
+      const code = voteCode(name, vtRanks);
+      // Forum.gs 가 받는 형식({no, title, answer} 목록)에 맞춰 보냅니다. 첫 줄이 집계용 투표 코드입니다.
+      const qs = [{ no: '투표 코드', title: '결과 집계 탭에 붙여 넣는 코드', answer: code }]
+        .concat(vtRanks.map((id, i) => ({
+          no: `${i + 1}순위`, title: `${VOTE_POINTS[i]}점`, answer: `${id}. ${vtSetById[id].title}` })));
+      const data = new URLSearchParams({
+        form: 'forum4',
+        name,
+        org: '질문세트 투표',
+        qs: JSON.stringify(qs),
+        website: vtForm.elements.website.value,  // 허니팟 (사람은 비워 둠)
+      });
+
+      vtSubmit.disabled = true;
+      vtSubmit.textContent = '보내는 중…';
+      let res;
+      try {
+        res = await (await fetch(WORKSHOP_ENDPOINT, { method: 'POST', body: data })).json();
+      } catch (err) {
+        res = { ok: false, error: String(err) };
+      }
+
+      if (res.ok) {
+        vtLastCode = code;
+        document.getElementById('vtDoneCode').textContent = code;
+        vtClear();
+        vtForm.hidden = true;
+        vtDone.hidden = false;
+        window.scrollTo(0, 0);
+      } else {
+        vtRender();
+        showToast(res.closed ? '투표가 마감되었습니다. 참여해 주셔서 감사합니다.'
+          : res.limited ? res.error + ' (선택한 순위는 그대로 남아 있어요)'
+          : '제출에 실패했습니다. 잠시 후 다시 시도해 주세요. (선택한 순위는 그대로 남아 있어요)');
+      }
+    });
+
+    /* ----- 탭 전환 ----- */
+    const vtTabs = [...document.querySelectorAll('[data-vt-tab]')];
+    vtTabs.forEach((b) => b.addEventListener('click', () => {
+      vtTabs.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      document.getElementById('vtVotePane').hidden = b.dataset.vtTab !== 'vote';
+      document.getElementById('vtResultPane').hidden = b.dataset.vtTab !== 'result';
+      if (b.dataset.vtTab === 'result') vtRenderResult();
+    }));
+
+    /* ----- 결과 집계 ----- */
+    function vtRenderResult() {
+      const out = document.getElementById('vtResult');
+      const { votes, warnings, dup, found } = parseVotes(vtPaste.value);
+      if (!found) {
+        out.innerHTML = `<div class="ws-card"><p class="vt-empty">아직 붙여 넣은 투표 코드가 없어요.</p></div>`;
+        return;
+      }
+      const n = votes.length;
+      const notes = [];
+      if (n < VOTE_TOTAL) notes.push(`아직 ${VOTE_TOTAL - n}명 미제출`);
+      if (n > VOTE_TOTAL) notes.push(`투표 인원(${VOTE_TOTAL}명)보다 ${n - VOTE_TOTAL}명 많아요. 이름을 확인해 주세요`);
+      if (dup) notes.push(`중복 ${dup}건은 마지막 투표로 반영`);
+      warnings.forEach((w) => notes.push(`제외: ${w.raw} — ${w.why}`));
+
+      let html = `<div class="ws-card"><div class="vt-status"><span class="vt-count">투표 <strong>${n}</strong> / ${VOTE_TOTAL}명</span></div>`
+        + (notes.length ? `<ul class="vt-warn">${notes.map((t) => `<li>${vtEsc(t)}</li>`).join('')}</ul>` : '<p class="vt-note">모든 투표 코드가 올바르게 인식됐어요.</p>')
+        + '</div>';
+      if (!n) { out.innerHTML = html; return; }
+
+      const { rows, selected, tie2, miss, alt, third } = voteSummary(votes);
+      const max = Math.max(1, ...rows.map((r) => r.score));
+      let rank = 0;
+      const body = rows.map((r, i) => {
+        if (!(i > 0 && sameKey(rows[i - 1], r))) rank = i + 1;
+        const sel = selected.includes(r.id);
+        const set = vtSetById[r.id];
+        return `<tr class="${sel ? 'sel' : ''}">
+          <td>${rank}</td>
+          <td class="l"><span class="set-id">${r.id}</span><span class="set-t" title="${vtEsc(set.title)}">${vtEsc(set.title)}</span>
+            ${sel ? ' <span class="vt-pill">선정</span>' : ''}${r.tie ? ' <span class="vt-pill tie">동점: 조 논의로 결정</span>' : ''}</td>
+          <td class="l"><div class="vt-bar"><b>${r.score}</b><i style="width:${Math.round((r.score / max) * 100)}px"></i></div></td>
+          <td>${r.avg.toFixed(2)}</td><td>${r.picks}</td>
+          ${r.byRank.map((c) => `<td>${c}</td>`).join('')}
+        </tr>`;
+      }).join('');
+      html += `<div class="ws-card"><div class="ws-head"><div class="label">결과</div><h2>세트별 점수</h2></div>`
+        + (tie2 ? `<div class="vt-banner">⚖️ 2위 동점(${rows[1].id}·${rows[2].id}): 조 논의로 결정해 주세요.</div>` : '')
+        + `<div class="vt-table-wrap"><table class="vt-table vt-results"><thead><tr>
+            <th>순위</th><th class="l">세트</th><th class="l">총점</th><th>평균 점수</th><th>고른 인원</th>
+            <th>1순위</th><th>2순위</th><th>3순위</th><th>4순위</th></tr></thead><tbody>${body}</tbody></table></div>
+          <p class="vt-note">평균 점수 = 총점 ÷ 투표 인원(${n}명). 동점이면 고른 인원, 1순위 표 수 순으로 가릅니다.</p></div>`;
+
+      // 포함도 점검
+      let cover;
+      if (!miss.length) {
+        cover = `<p>✅ 모든 조원이 선정 세트(${selected.join('·')}) 중 하나 이상을 골랐어요.</p>`;
+      } else {
+        cover = `<p>선정 세트(${selected.join('·')})를 하나도 고르지 않은 조원: <strong>${miss.length}명</strong> (${vtEsc(miss.join(', '))})</p>
+          <ul>${alt.map((a) => `<li>${a.out} 대신 ${a.in}(3위, ${third.score}점)로 바꾸면 미포함 <strong>${a.miss.length}명</strong>`
+            + (a.miss.length ? ` (${vtEsc(a.miss.join(', '))})` : '') + '</li>').join('')}</ul>
+          <p class="vt-note">참고 정보예요. 선정 세트를 자동으로 바꾸지 않습니다.</p>`;
+      }
+      html += `<div class="ws-card vt-cover"><div class="ws-head"><div class="label">포함도 점검</div><h2>모두가 답하고 싶은 세트가 들어갔나요?</h2></div>${cover}</div>`;
+
+      // 조원별 투표
+      const memberRows = votes.map((v) => `<tr><td class="l">${vtEsc(v.name)}${miss.includes(v.name) ? ' <span class="vt-pill tie">미포함</span>' : ''}</td>`
+        + v.ranks.map((id) => `<td class="${selected.includes(id) ? 'hit' : ''}">${id}</td>`).join('') + '</tr>').join('');
+      html += `<div class="ws-card"><div class="ws-head"><div class="label">조원별 투표</div><h2>누가 무엇을 골랐나</h2></div>
+        <div class="vt-table-wrap"><table class="vt-table vt-members"><thead><tr><th class="l">이름</th>
+        <th>1순위</th><th>2순위</th><th>3순위</th><th>4순위</th></tr></thead><tbody>${memberRows}</tbody></table></div>
+        <p class="vt-note">강조된 칸은 선정 세트(${selected.join('·')})입니다.</p></div>`;
+      out.innerHTML = html;
+    }
+
+    vtPaste.addEventListener('input', () => {
+      try { localStorage.setItem(VT_RESULT_KEY, vtPaste.value); } catch (e) {}
+      vtRenderResult();
+    });
+    document.getElementById('vtPasteClear').addEventListener('click', () => {
+      if (vtPaste.value && !window.confirm('붙여 넣은 투표 코드를 모두 지울까요?')) return;
+      vtPaste.value = '';
+      try { localStorage.removeItem(VT_RESULT_KEY); } catch (e) {}
+      vtRenderResult();
+    });
+    document.getElementById('vtResultCopy').addEventListener('click', () => {
+      const { votes } = parseVotes(vtPaste.value);
+      if (!votes.length) { showToast('집계할 투표 코드가 없어요'); return; }
+      vtCopyText(resultText(votes), '결과를 클립보드에 복사했어요');
+    });
+
+    try { vtPaste.value = localStorage.getItem(VT_RESULT_KEY) || ''; } catch (e) {}
+    vtLoad();
+    vtRender();
+    {
+      const left = VOTE_DEADLINE ? VOTE_DEADLINE.getTime() - Date.now() + 1000 : 0;
+      if (left > 0 && left < 2 ** 31 - 1) setTimeout(vtRender, left);
+    }
     /* ============ 지하철 혼잡도 ============ */
     // 자료: data/subway.json (scripts/build-subway-data.py 로 만듭니다)
     //  - 1~8호선: 서울교통공사 30분 단위 평균 혼잡도 (평일·토·일, 방향별)
@@ -4553,14 +5604,22 @@
       sbEl('sbRankNote').textContent = note;
     }
 
-    /* ============ 히든 워드 (단어 유사도 게임) ============ */
-    // 자료: data/wordsim/ (scripts/build-wordsim-data.py 로 만듭니다)
+    /* ============ 히든 워드 (단어 유사도 게임: 한국어 #wordsim, 영어 #wordsim-en) ============ */
+    // 두 게임이 같은 코드를 씁니다. makeHiddenWord(cfg) 가 게임 하나를 만듭니다.
+    // 자료: data/wordsim/ (scripts/build-wordsim-data.py), data/wordsim-en/ (scripts/build-wordsim-en-data.py)
     //  - vocab.txt: 추측할 수 있는 단어 (한 줄에 하나)
-    //  - p/NNN.bin: 문제 NNN번의 유사도 (Int16, 코사인 유사도 × 10000, vocab.txt 순서. 정답은 10000)
-    const HW_DIR = 'data/wordsim/';
+    //  - p/NNN.bin: 문제 NNN번의 유사도 (Int16, 의미적 거리·문맥적 공생·관계적 구조를 합친 유사도 × 10000, vocab.txt 순서. 정답은 10000)
+    //  - f/NNN.bin: 추가 게임 전용 문제 (형식은 같음, 오늘의 단어와 겹치지 않음). 문제 번호로는 HW_FREE + NNN 으로 씁니다.
+    function makeHiddenWord(cfg) {
+    const HW_DIR = cfg.dir;
     const HW_TOP = 1000;          // 순위를 보여 주는 범위
-    const hwEl = (id) => document.getElementById(id);
-    const hw = { loading: null, vocab: null, index: null, meta: null, day: -1, sims: null, sorted: null, answer: -1, st: null };
+    // 화면 요소 id 는 게임마다 앞 글자만 다릅니다 (한국어 hwInput, 영어 heInput …)
+    const hwEl = (id) => document.getElementById(cfg.pfx + id.slice(2));
+    // mode: 'daily' = 오늘의 단어, 'extra' = 정답을 낸 뒤 이어서 하는 추가 게임. p = 지금 불러온 문제 번호
+    const hw = { loading: null, vocab: null, index: null, meta: null, day: -1, mode: 'daily', p: -1, sims: null, sorted: null, answer: -1, st: null, daily: null, ex: null };
+    const HW_KEY = cfg.key, HW_EX_KEY = cfg.key + '_extra';
+    const HW_FREE = 1000;         // 이 번호부터는 f/ 의 추가 게임 전용 문제
+    const HW_MAX_GAMES = 3;       // 하루에 할 수 있는 게임 수 (오늘의 단어 포함, 한국 시간 자정에 초기화)
 
     // 한국 시간 기준 오늘이 첫 문제 날짜로부터 며칠째인지
     function hwDayNo(meta) {
@@ -4584,41 +5643,78 @@
       return hw.loading;
     }
 
+    async function hwLoadPuzzle(n) {
+      if (n === hw.p) return;
+      const file = n >= HW_FREE ? 'f/' + String(n - HW_FREE).padStart(3, '0') : 'p/' + String(n).padStart(3, '0');
+      const res = await fetch(HW_DIR + file + '.bin');
+      if (!res.ok) throw res;
+      hw.sims = new Int16Array(await res.arrayBuffer());
+      hw.sorted = Int16Array.from(hw.sims).sort().reverse();
+      hw.answer = hw.sims.indexOf(10000);
+      hw.p = n;
+    }
+
     async function hwOpen() {
       try {
         await hwLoadBase();
         const day = Math.max(0, hwDayNo(hw.meta));
         if (day !== hw.day) {
-          const n = day % hw.meta.count;
-          const res = await fetch(HW_DIR + 'p/' + String(n).padStart(3, '0') + '.bin');
-          if (!res.ok) throw res;
-          hw.sims = new Int16Array(await res.arrayBuffer());
-          hw.sorted = Int16Array.from(hw.sims).sort().reverse();
-          hw.answer = hw.sims.indexOf(10000);
+          // 날짜가 바뀌면 오늘의 단어부터 보여 줍니다.
           hw.day = day;
+          hw.mode = 'daily';
           hwLoadState();
         }
+        await hwLoadPuzzle(hw.mode === 'extra' ? hw.ex.p : hw.day % hw.meta.count);
+        hw.st = hw.mode === 'extra' ? hw.ex : hw.daily;
         hwEl('hwLoading').hidden = true;
         hwEl('hwApp').hidden = false;
         hwRender();
         hwTick();
         if (!hw.st.done && matchMedia('(hover: hover)').matches) hwEl('hwInput').focus();
       } catch (e) {
+        hwEl('hwLoading').hidden = false;
+        hwEl('hwApp').hidden = true;
         hwEl('hwLoading').textContent = '단어 자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.';
       }
     }
 
     function hwLoadState() {
-      let st = null;
-      try { st = JSON.parse(localStorage.getItem('happs_wordsim') || 'null'); } catch (e) {}
-      if (!st || st.day !== hw.day || !Array.isArray(st.g)) st = { day: hw.day, g: [], done: '' };
       // 혹시 단어 목록이 바뀌어 모르는 단어가 남아 있으면 버립니다.
-      st.g = st.g.filter((w) => hw.index.has(w));
-      hw.st = st;
+      const clean = (st) => { st.g = st.g.filter((w) => hw.index.has(w)); return st; };
+      let st = null;
+      try { st = JSON.parse(localStorage.getItem(HW_KEY) || 'null'); } catch (e) {}
+      if (!st || st.day !== hw.day || !Array.isArray(st.g)) st = { day: hw.day, g: [], done: '' };
+      hw.daily = clean(st);
+      let ex = null;
+      try { ex = JSON.parse(localStorage.getItem(HW_EX_KEY) || 'null'); } catch (e) {}
+      if (!ex || !Array.isArray(ex.g) || !Array.isArray(ex.played) || typeof ex.p !== 'number') ex = { p: -1, g: [], done: '', played: [] };
+      hw.ex = clean(ex);
     }
     function hwSave() {
-      try { localStorage.setItem('happs_wordsim', JSON.stringify(hw.st)); } catch (e) {}
+      try {
+        localStorage.setItem(HW_KEY, JSON.stringify(hw.daily));
+        localStorage.setItem(HW_EX_KEY, JSON.stringify(hw.ex));
+      } catch (e) {}
     }
+
+    // 추가 게임에 낼 문제: 이미 지난 날의 문제(가까운 날부터)를 먼저 내고, 그다음 추가 게임 전용 문제를 냅니다.
+    // 앞으로 나올 오늘의 단어는 미리 보이지 않도록 내지 않습니다.
+    function hwNextExtra() {
+      const c = hw.meta.count, today = hw.day % c;
+      const ok = (n) => n !== hw.ex.p && !hw.ex.played.includes(n);
+      for (let k = 1; k < c && k <= hw.day; k++) {
+        const n = ((today - k) % c + c) % c;
+        if (ok(n)) return n;
+      }
+      for (let i = 0; i < (hw.meta.free || 0); i++) {
+        if (ok(HW_FREE + i)) return HW_FREE + i;
+      }
+      return -1;
+    }
+
+    // 오늘 새로 시작한 추가 게임 수와 남은 수
+    const hwExtraUsed = () => hw.ex.day === hw.day ? (hw.ex.started || 0) : 0;
+    const hwExtraLeft = () => Math.max(0, HW_MAX_GAMES - 1 - hwExtraUsed());
 
     // 정답보다 유사도가 높은 단어 수 = 순위 (정답 0, 가장 가까운 단어 1위)
     function hwRank(sim) {
@@ -4644,7 +5740,10 @@
     function hwRender() {
       const st = hw.st;
       const fmtS = (k) => hwFmt(hw.sorted[k]);
-      hwEl('hwNo').textContent = `오늘의 단어 #${hw.day + 1}`;
+      const extra = hw.mode === 'extra';
+      hwEl('hwNo').textContent = extra
+        ? `추가 게임 ${Math.max(1, hwExtraUsed())}/${HW_MAX_GAMES - 1}` : `오늘의 단어 #${hw.day + 1}`;
+      hwEl('hwBackDaily').hidden = !extra;
       hwEl('hwHint').innerHTML = `정답과 가장 가까운 단어의 유사도는 <b>${fmtS(1)}</b>, 10번째는 <b>${fmtS(10)}</b>, `
         + `1,000번째는 <b>${fmtS(HW_TOP)}</b>입니다.`;
 
@@ -4669,13 +5768,24 @@
           : `정답은 <span class="hw-answer">${sbEsc(ans)}</span>였어요`;
         hwEl('hwDoneDesc').textContent = st.done === 'win'
           ? `${st.n}번 만에 맞혔어요. 정답과 가장 가까운 단어들:`
-          : '내일 새 단어로 다시 도전해 보세요. 정답과 가장 가까운 단어들:';
+          : '새 단어로 다시 도전해 보세요. 정답과 가장 가까운 단어들:';
         const near = [];
         for (let k = 1; near.length < 10 && k < hw.sorted.length; k++) {
           // 같은 유사도가 여러 개일 수 있어 순위 k의 단어를 직접 찾습니다.
           const sim = hw.sorted[k];
           hw.sims.forEach((v, i) => { if (v === sim && i !== hw.answer && near.length < 10 && !near.some((x) => x.i === i)) near.push({ i, v }); });
         }
+        // 하루 최대 HW_MAX_GAMES 판: 하던 추가 게임은 이어서 할 수 있고, 새 게임은 남은 횟수만큼만
+        const resume = !extra && hw.ex.p >= 0 && !hw.ex.done;
+        const left = hwExtraLeft();
+        // cfg.winOnly: 정답을 맞혀야만 다음 게임을 할 수 있습니다 (포기하면 그날은 끝)
+        const locked = !resume && cfg.winOnly && st.done !== 'win';
+        hwEl('hwMore').hidden = locked || (!resume && left <= 0);
+        hwEl('hwMore').textContent = resume ? '하던 게임 이어서 하기' : `새 단어로 한 판 더 (오늘 ${left}번 남음)`;
+        hwEl('hwLimit').hidden = !hwEl('hwMore').hidden;
+        hwEl('hwLimit').textContent = locked && left > 0
+          ? '정답을 맞혀야 다음 게임을 할 수 있어요. 한국 시간 자정에 새 단어로 다시 만나요!'
+          : `오늘은 ${HW_MAX_GAMES}판을 모두 했어요. 한국 시간 자정에 새 단어로 다시 만나요!`;
         hwEl('hwNear').innerHTML = near.map((x) => `<li>${sbEsc(hw.vocab[x.i])}<span>${hwFmt(x.v)}</span></li>`).join('');
       }
     }
@@ -4690,10 +5800,10 @@
       e.preventDefault();
       if (!hw.st || hw.st.done === 'gaveup') return;
       const input = hwEl('hwInput');
-      const w = input.value.replace(/\s+/g, '');
+      const w = cfg.norm(input.value);
       if (!w) return;
       if (!hw.index.has(w)) {
-        hwMsg(`'${w}'은(는) 모르는 단어예요. 조사·어미 없이 기본형으로 넣어 보세요 (사과를 → 사과, 먹었다 → 먹다).`, true);
+        hwMsg(cfg.unknown(w), true);
         input.select();
         return;
       }
@@ -4716,7 +5826,10 @@
 
     hwEl('hwGiveUp').addEventListener('click', () => {
       if (!hw.st || hw.st.done) return;
-      if (!window.confirm('포기하고 오늘의 정답을 볼까요? 오늘은 더 이상 추측할 수 없어요.')) return;
+      const q = hw.mode === 'extra'
+        ? '포기하고 정답을 볼까요? 이 단어는 더 이상 추측할 수 없어요.'
+        : '포기하고 오늘의 정답을 볼까요? 오늘의 단어는 더 이상 추측할 수 없어요.';
+      if (!window.confirm(q)) return;
       hw.st.done = 'gaveup';
       hwSave();
       hwMsg('');
@@ -4726,10 +5839,10 @@
     hwEl('hwShare').addEventListener('click', async () => {
       const st = hw.st;
       const best = Math.min(...st.g.filter((w) => hw.index.get(w) !== hw.answer).map((w) => hwRank(hw.sims[hw.index.get(w)])), Infinity);
-      const lines = [`히든 워드 #${hw.day + 1} 🎯`];
+      const lines = [hw.mode === 'extra' ? `${cfg.title} 추가 게임 🎯` : `${cfg.title} #${hw.day + 1} 🎯`];
       lines.push(st.done === 'win' ? `${st.n}번 만에 정답!` : `포기 (추측 ${st.g.length}번)`);
       if (best <= HW_TOP) lines.push(`정답 전 가장 가까웠던 순위: ${best}위`);
-      lines.push(location.origin + location.pathname + '#wordsim');
+      lines.push(location.origin + location.pathname + '#' + cfg.hash);
       try {
         await navigator.clipboard.writeText(lines.join('\n'));
         showToast('결과를 복사했어요');
@@ -4738,11 +5851,37 @@
       }
     });
 
+    // 정답을 낸 뒤 다른 단어로 새 게임 (추가 게임이 진행 중이면 이어서 합니다)
+    hwEl('hwMore').addEventListener('click', async () => {
+      if (!hw.st || !hw.st.done) return;
+      if (cfg.winOnly && hw.st.done !== 'win' && !(hw.mode === 'daily' && hw.ex.p >= 0 && !hw.ex.done)) return;
+      if (hw.mode !== 'extra' || hw.ex.done || hw.ex.p < 0) {
+        if (hw.ex.p >= 0 && hw.ex.done && !hw.ex.played.includes(hw.ex.p)) hw.ex.played.push(hw.ex.p);
+        if (hw.mode === 'extra' || !(hw.ex.p >= 0 && !hw.ex.done)) {
+          if (hwExtraLeft() <= 0) { showToast(`오늘은 ${HW_MAX_GAMES}판을 모두 했어요`); hwRender(); return; }
+          const n = hwNextExtra();
+          if (n < 0) { showToast('준비된 단어를 모두 풀었어요'); return; }
+          Object.assign(hw.ex, { p: n, g: [], done: '', n: 0, day: hw.day, started: hwExtraUsed() + 1 });
+        }
+        hwSave();
+      }
+      hw.mode = 'extra';
+      hwMsg('');
+      await hwOpen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    hwEl('hwBackDaily').addEventListener('click', () => {
+      hw.mode = 'daily';
+      hwMsg('');
+      hwOpen();
+    });
+
     // 다음 문제까지 남은 시간 (화면이 열려 있을 때만 1초마다)
     let hwTimer = null;
     function hwTick() {
       clearTimeout(hwTimer);
-      if (hwEl('view-wordsim').hidden) return;
+      if (document.getElementById('view-' + cfg.hash).hidden) return;
       const now = new Date();
       const kst = new Date(now.getTime() + 9 * 3600000);
       const left = 86400000 - (kst.getTime() % 86400000);
@@ -4751,6 +5890,274 @@
       hwEl('hwNext').textContent = `다음 단어까지 ${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
       hwTimer = setTimeout(hwTick, 1000 - (now.getTime() % 1000) + 5);
     }
+
+    return { open: hwOpen, state: hw };
+    }
+
+    const hwKo = makeHiddenWord({
+      hash: 'wordsim', pfx: 'hw', dir: 'data/wordsim/', key: 'happs_wordsim', title: '히든 워드',
+      norm: (v) => v.replace(/\s+/g, ''),
+      unknown: (w) => `'${w}'은(는) 모르는 단어예요. 조사·어미 없이 기본형으로 넣어 보세요 (사과를 → 사과, 먹었다 → 먹다).`,
+    });
+    const hwEn = makeHiddenWord({
+      hash: 'wordsim-en', pfx: 'he', dir: 'data/wordsim-en/', key: 'happs_wordsim_en', title: 'Hidden Word',
+      winOnly: true,
+      norm: (v) => v.trim().toLowerCase().replace(/\s+/g, ''),
+      unknown: (w) => `'${w}'은(는) 모르는 단어예요. 영어 소문자 기본형으로 넣어 보세요 (apples → apple, ran → run).`,
+    });
+
+    /* ============ 독서 2027 (2027 추천 필독서 100권 필터·시각화) ============ */
+    // 자료: data/books2027.json — 처음 열 때 한 번만 받아 와서 화면을 그립니다.
+    const bk = (() => {
+      const LV = [{ k: '하', c: 'l1', v: 1 }, { k: '중', c: 'l2', v: 2 }, { k: '상', c: 'l3', v: 3 }];
+      const LVV = { '하': 1, '중': 2, '상': 3 };
+      const KEY = 'happs_books2027_read';
+      const $ = (id) => document.getElementById(id);
+      const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+      const st = { lv: new Set(), ch: new Set(), nw: false, read: 'all', q: '', sort: 'no', view: 'card', tsort: null };
+      let DATA = null, CH = [], BOOKS = [], loading = null, built = false;
+      let lvChips = [], chChips = [], barRows = [];
+      const cellMap = {};
+      let read = new Set();
+      try { read = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+      const saveRead = () => { try { localStorage.setItem(KEY, JSON.stringify([...read])); } catch (e) {} };
+      const toggle = (set, v) => { set.has(v) ? set.delete(v) : set.add(v); };
+
+      function open() {
+        if (built) { render(); return; }
+        if (!loading) {
+          loading = fetch('data/books2027.json', { cache: 'no-cache' })
+            .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then((d) => { DATA = d; build(); })
+            .catch(() => { loading = null; $('bkLoading').textContent = '책 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'; });
+        }
+      }
+
+      /* 필터 조건: skip 키는 차트 맥락용으로 그 조건만 빼고 봅니다 */
+      function match(b, skip) {
+        if (skip !== 'lv' && st.lv.size && !st.lv.has(b.lv)) return false;
+        if (skip !== 'ch' && st.ch.size && !st.ch.has(b.ch)) return false;
+        if (st.nw && !b.new) return false;
+        if (st.read === 'read' && !read.has(b.n)) return false;
+        if (st.read === 'unread' && read.has(b.n)) return false;
+        if (st.q && !st.q.split(/\s+/).every((w) => b.q.includes(w))) return false;
+        return true;
+      }
+
+      /* 툴팁 */
+      const tip = $('bkTip');
+      function showTip(e, nodes) {
+        tip.replaceChildren(...nodes); tip.style.opacity = 1;
+        const r = e.currentTarget ? e.currentTarget.getBoundingClientRect() : null;
+        let x = e.clientX, y = e.clientY;
+        if (!x && r) { x = r.left + r.width / 2; y = r.top; }
+        const w = tip.offsetWidth, h = tip.offsetHeight;
+        tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x - w / 2)) + 'px';
+        tip.style.top = (y - h - 12 < 4 ? y + 18 : y - h - 12) + 'px';
+      }
+      const hideTip = () => { tip.style.opacity = 0; };
+      function bind(node, fn) {
+        node.addEventListener('pointermove', (e) => showTip(e, fn()));
+        node.addEventListener('focus', (e) => showTip(e, fn()));
+        node.addEventListener('pointerleave', hideTip); node.addEventListener('blur', hideTip);
+      }
+
+      function build() {
+        CH = Object.values(DATA.chap).sort((a, b) => a.no - b.no);
+        BOOKS = DATA.books.map((b) => ({ ...b, lvv: LVV[b.lv], q: (b.t + ' ' + b.a + ' ' + b.hook + ' ' + b.bd).toLowerCase() }));
+        const total = BOOKS.length;
+        $('bkSShown').lastChild.textContent = `/ ${total}권`;
+        $('bkSRead').lastChild.textContent = `/ ${total}`;
+
+        /* 필터 칩 */
+        lvChips = LV.map((l) => {
+          const b = el('button', 'bk-chip'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+          const sw = el('span', 'bk-sw'); sw.style.background = `var(--bk-lv${l.v})`;
+          b.append(sw, document.createTextNode(l.k), el('span', 'bk-ct', String(BOOKS.filter((x) => x.lv === l.k).length)));
+          b.onclick = () => { toggle(st.lv, l.k); render(); };
+          $('bkFLv').append(b); return b;
+        });
+        chChips = CH.map((c) => {
+          const b = el('button', 'bk-chip'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.title = c.sub;
+          b.append(document.createTextNode(c.no + '. ' + c.name), el('span', 'bk-ct', String(BOOKS.filter((x) => x.ch === c.no).length)));
+          b.onclick = () => { toggle(st.ch, c.no); render(); };
+          $('bkFCh').append(b); return b;
+        });
+        $('bkFNew').onclick = () => { st.nw = !st.nw; render(); };
+        $('bkFRead').onchange = (e) => { st.read = e.target.value; render(); };
+        $('bkFQ').oninput = (e) => { st.q = e.target.value.trim().toLowerCase(); render(); };
+        $('bkSort').onchange = (e) => { st.sort = e.target.value; st.tsort = null; render(); };
+        $('bkVCard').onclick = () => { st.view = 'card'; render(); };
+        $('bkVTable').onclick = () => { st.view = 'table'; render(); };
+        $('bkReset').onclick = reset;
+
+        /* 분야별 난이도 누적 막대 */
+        const maxCh = Math.max(...CH.map((c) => BOOKS.filter((b) => b.ch === c.no).length));
+        barRows = CH.map((c) => {
+          const row = el('div', 'bk-brow');
+          const nm = el('div', 'bk-nm'); nm.append(el('b', null, c.no + '. ' + c.name), el('small', null, c.sub));
+          nm.onclick = () => { toggle(st.ch, c.no); render(); };
+          const track = el('div', 'bk-track');
+          const chTotal = BOOKS.filter((x) => x.ch === c.no).length;
+          track.style.width = (chTotal / maxCh * 100) + '%';
+          const wrap = el('div'); wrap.append(track);
+          const segs = LV.map((l) => {
+            const s = el('div', 'bk-seg ' + l.c); s.tabIndex = 0; s.setAttribute('role', 'button');
+            s.onclick = () => { st.ch = new Set([c.no]); st.lv = new Set([l.k]); render(); hideTip(); };
+            s.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.click(); } };
+            bind(s, () => {
+              const all = BOOKS.filter((x) => x.ch === c.no && x.lv === l.k);
+              const vis = all.filter((x) => match(x, 'lv') && match(x, 'ch'));
+              const out = [el('b', null, vis.length + '권'), el('div', 'bk-m', `${c.no}장 ${c.name} · 난이도 ${l.k}`)];
+              if (vis.length) out.push(el('div', null, vis.slice(0, 6).map((x) => x.t).join(', ') + (vis.length > 6 ? ` 외 ${vis.length - 6}권` : '')));
+              out.push(el('div', 'bk-m', '누르면 이 조합만 보기'));
+              return out;
+            });
+            track.append(s); return s;
+          });
+          const tot = el('div', 'bk-tot');
+          row.append(nm, wrap, tot); $('bkBars').append(row);
+          return { c, row, segs, tot, total: chTotal };
+        });
+
+        /* 한 칸이 한 권인 지도 */
+        CH.forEach((c) => {
+          const row = el('div', 'bk-mrow'); row.append(el('div', 'bk-chn', c.no + '장'));
+          const cells = el('div', 'bk-cells');
+          BOOKS.filter((b) => b.ch === c.no).forEach((b) => {
+            const x = el('button', 'bk-cell ' + LV[b.lvv - 1].c + (b.new ? ' bk-nw' : '')); x.type = 'button';
+            x.setAttribute('aria-label', `${b.n} ${b.t}, 난이도 ${b.lv}`);
+            x.onclick = () => jump(b.n);
+            bind(x, () => [el('b', null, b.t), el('div', 'bk-m', `${b.n} · ${b.a}`), el('div', null, `${c.name} · 난이도 ${b.lv}${b.new ? ' · NEW 2027' : ''}${read.has(b.n) ? ' · 읽음' : ''}`)]);
+            cells.append(x); cellMap[b.n] = x;
+          });
+          row.append(cells); $('bkMap').append(row);
+        });
+
+        built = true;
+        $('bkLoading').hidden = true;
+        $('bkBody').hidden = false;
+        render();
+      }
+
+      function reset() {
+        st.lv.clear(); st.ch.clear(); st.nw = false; st.read = 'all'; st.q = '';
+        $('bkFRead').value = 'all'; $('bkFQ').value = ''; render();
+      }
+
+      function jump(n) {
+        let card = $('bkc' + n);
+        if (!card) { reset(); card = $('bkc' + n); }  // 필터에 걸려 안 보이면 필터를 풀고 찾습니다
+        if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.remove('bk-flash'); void card.offsetWidth; card.classList.add('bk-flash');
+      }
+
+      function lvBadge(b) {
+        const s = el('span', 'bk-lvb ' + LV[b.lvv - 1].c);
+        for (let i = 1; i <= 3; i++) s.append(el('i', i <= b.lvv ? 'on' : ''));
+        s.append(document.createTextNode('난이도 ' + b.lv)); return s;
+      }
+      function setRead(n, v) { v ? read.add(n) : read.delete(n); saveRead(); render(); }
+
+      function sorted(arr) {
+        const a = arr.slice(); const ko = (x, y) => x.localeCompare(y, 'ko');
+        const s = st.tsort || { k: st.sort, d: 1 };
+        const cmp = {
+          no: (x, y) => x.n.localeCompare(y.n),
+          easy: (x, y) => x.lvv - y.lvv || x.n.localeCompare(y.n),
+          hard: (x, y) => y.lvv - x.lvv || x.n.localeCompare(y.n),
+          title: (x, y) => ko(x.t, y.t), author: (x, y) => ko(x.a, y.a),
+          ch: (x, y) => x.ch - y.ch || x.n.localeCompare(y.n),
+          lv: (x, y) => x.lvv - y.lvv || x.n.localeCompare(y.n),
+          new: (x, y) => (y.new - x.new) || x.n.localeCompare(y.n),
+          read: (x, y) => (read.has(y.n) - read.has(x.n)) || x.n.localeCompare(y.n),
+        }[s.k];
+        a.sort((x, y) => cmp(x, y) * s.d); return a;
+      }
+
+      function renderCards(list) {
+        const box = el('div', 'bk-cards');
+        list.forEach((b) => {
+          const isRead = read.has(b.n);
+          const c = el('article', 'bk-card' + (isRead ? ' bk-read' : '')); c.id = 'bkc' + b.n;
+          const top = el('div', 'bk-top'); top.append(el('span', 'bk-no', b.n), el('span', null, `${b.ch}장 ${DATA.chap[b.f].name}`));
+          const meta = el('div', 'bk-top'); meta.append(lvBadge(b)); if (b.new) meta.append(el('span', 'bk-nwb', 'NEW 2027'));
+          const d = el('details'); d.append(el('summary', null, '자세히 보기'), el('div', null, b.bd));
+          if (b.swap) d.append(el('div', 'bk-swap', b.swap));
+          const t = el('button', 'bk-tick', '✓'); t.type = 'button';
+          t.setAttribute('aria-pressed', isRead); t.title = isRead ? '읽음 표시 해제' : '읽었어요';
+          t.setAttribute('aria-label', b.t + ' 읽음 표시');
+          t.onclick = () => setRead(b.n, !read.has(b.n));
+          c.append(top, el('h3', null, b.t), el('div', 'bk-au', b.a), meta, el('p', 'bk-hook', b.hook), d, t);
+          box.append(c);
+        });
+        return box;
+      }
+
+      function renderTable(list) {
+        const wrap = el('div', 'bk-tblwrap');
+        const t = el('table', 'bk-tbl'); const thead = el('thead'); const tr = el('tr');
+        [['no', '번호'], ['title', '제목'], ['author', '저자'], ['ch', '분야'], ['lv', '난이도'], ['new', '신규'], [null, '한 줄 소개'], ['read', '읽음']].forEach(([k, lab]) => {
+          const th = el('th', null, lab + (st.tsort && st.tsort.k === k ? (st.tsort.d > 0 ? ' ▲' : ' ▼') : ''));
+          if (k) th.onclick = () => { st.tsort = (st.tsort && st.tsort.k === k) ? { k, d: -st.tsort.d } : { k, d: 1 }; render(); };
+          else th.style.cursor = 'default';
+          tr.append(th);
+        });
+        thead.append(tr); t.append(thead); const tb = el('tbody');
+        list.forEach((b) => {
+          const r = el('tr'); r.id = 'bkc' + b.n; r.style.scrollMarginTop = '110px';
+          const lvTd = el('td'); lvTd.append(lvBadge(b));
+          const nwTd = el('td'); if (b.new) nwTd.append(el('span', 'bk-nwb', 'NEW'));
+          const rdTd = el('td'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = read.has(b.n);
+          cb.setAttribute('aria-label', b.t + ' 읽음'); cb.onchange = () => setRead(b.n, cb.checked); rdTd.append(cb);
+          r.append(el('td', 'n', b.n), el('td', 't', b.t), el('td', null, b.a), el('td', null, `${b.ch}. ${DATA.chap[b.f].name}`), lvTd, nwTd, el('td', 'h', b.hook), rdTd);
+          tb.append(r);
+        });
+        t.append(tb); wrap.append(t); return wrap;
+      }
+
+      function render() {
+        if (!built) return;
+        const vis = BOOKS.filter((b) => match(b));
+        lvChips.forEach((b, i) => b.setAttribute('aria-pressed', st.lv.has(LV[i].k)));
+        chChips.forEach((b, i) => b.setAttribute('aria-pressed', st.ch.has(CH[i].no)));
+        $('bkFNew').setAttribute('aria-pressed', st.nw);
+        $('bkVCard').setAttribute('aria-pressed', st.view === 'card'); $('bkVTable').setAttribute('aria-pressed', st.view === 'table');
+        // 요약 숫자
+        $('bkSShown').firstChild.nodeValue = vis.length;
+        [1, 2, 3].forEach((v) => { $('bkSL' + v).firstChild.nodeValue = vis.filter((b) => b.lvv === v).length; });
+        $('bkSNew').firstChild.nodeValue = vis.filter((b) => b.new).length;
+        $('bkSRead').firstChild.nodeValue = read.size;
+        $('bkLCount').textContent = vis.length;
+        // 막대: 모든 필터에 맞는 책만, 조각 너비는 분야 전체 권수 기준
+        barRows.forEach((r) => {
+          const inCh = !st.ch.size || st.ch.has(r.c.no);
+          let shown = 0;
+          r.segs.forEach((s, i) => {
+            const lvOn = !st.lv.size || st.lv.has(LV[i].k);
+            const n = (inCh && lvOn) ? BOOKS.filter((b) => b.ch === r.c.no && b.lv === LV[i].k && match(b, 'lv') && match(b, 'ch')).length : 0;
+            shown += n;
+            s.style.width = (n / r.total * 100) + '%';
+            s.style.display = n ? 'flex' : 'none';
+            s.textContent = n && (n / r.total * 100 >= 9) ? n : '';
+            s.setAttribute('aria-label', `${r.c.no}장 난이도 ${LV[i].k} ${n}권`);
+          });
+          r.row.classList.toggle('bk-off', shown === 0);
+          r.tot.replaceChildren(el('b', null, String(shown)), document.createTextNode('/' + r.total));
+        });
+        // 지도
+        BOOKS.forEach((b) => { const c = cellMap[b.n]; c.classList.toggle('bk-dim', !match(b)); c.classList.toggle('bk-rd', read.has(b.n)); });
+        // 목록
+        const list = sorted(vis);
+        const box = $('bkList');
+        if (!list.length) { box.replaceChildren(el('div', 'bk-empty', '조건에 맞는 책이 없습니다. 필터를 줄여 보세요.')); return; }
+        box.replaceChildren(st.view === 'card' ? renderCards(list) : renderTable(list));
+      }
+
+      return { open, hideTip };
+    })();
+
 
     // 초기화
     update();
