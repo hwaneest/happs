@@ -17,11 +17,14 @@
  *   action=notices      : 공지 목록 (관리자용, 숨긴 공지 포함)
  *   action=saveNotice   : 공지 등록/수정 (id 없으면 새 공지; title, body, pinned, hidden)
  *   action=deleteNotice : 공지 삭제 (id)
+ *   action=setNoticeKey : 연구원 열람 비밀번호 설정 (noticeKey). 스크립트 속성 NOTICE_KEY 에 저장됩니다.
  *   비밀번호가 연속 ADMIN_MAX_FAILS(5)번 틀리면 ADMIN_LOCK_MIN(30)분 동안 맞는 비밀번호도 받지 않습니다.
  *   (그 전에 풀려면 스크립트 속성에서 ADMIN_FAILS·ADMIN_LOCK_UNTIL 을 지우면 됩니다.)
  *
- * 동작 3 — 공지 게시판 (GET, JSONP, 누구나):
- *   notices=1 이면 공개 공지 목록을 돌려줍니다 (고정 공지 먼저, 최신순).
+ * 동작 3 — 공지 게시판 (POST, 열람 비밀번호 필요):
+ *   action=viewNotices, pw 가 스크립트 속성 NOTICE_KEY 와 같을 때만 공개 공지 목록을 돌려줍니다
+ *   (고정 공지 먼저, 최신순). NOTICE_KEY 가 없으면 아무도 볼 수 없습니다.
+ *   비밀번호는 저장소에 두지 않습니다. admin.html 공지 탭이나 스크립트 속성에서 설정합니다.
  *   공지는 통계 시트의 'notices' 탭에 저장됩니다. 연구원들은 index.html#notice 로 봅니다.
  *
  * 최초 설정:
@@ -49,12 +52,12 @@ var ADMIN_LOCK_MIN = 30;  // 그만큼 틀리면 잠그는 시간 (분)
 // ── 엔트리 포인트 ────────────────────────────────────────
 function doGet(e) {
   var params = (e && e.parameter) || {};
-  if (params.notices) return respond(params.callback, listNotices(false));
   return respond(params.callback, handle(params));
 }
 
 function doPost(e) {
   var params = (e && e.parameter) || {};
+  if (params.action === 'viewNotices') return respond(null, viewNotices(params.pw));
   return respond(null, handleAdmin(params));
 }
 
@@ -139,7 +142,12 @@ function handleAdmin(params) {
     if (params.action === 'ping') return { ok: true };
     if (params.action === 'stats') return stats();
     if (params.action === 'setViews') return setViews(params.page, params.views);
-    if (params.action === 'notices') return listNotices(true);
+    if (params.action === 'notices') {
+      var res = listNotices(true);
+      res.noticeKeySet = !!PropertiesService.getScriptProperties().getProperty('NOTICE_KEY');
+      return res;
+    }
+    if (params.action === 'setNoticeKey') return setNoticeKey(params.noticeKey);
     if (params.action === 'saveNotice') return saveNotice(params);
     if (params.action === 'deleteNotice') return deleteNotice(params.id);
     return { ok: false, error: '알 수 없는 요청입니다.' };
@@ -284,6 +292,24 @@ function getNoticeSheet() {
 function noticeRows(sheet) {
   var last = sheet.getLastRow();
   return last > 1 ? sheet.getRange(2, 1, last - 1, NOTICE_HEADERS.length).getValues() : [];
+}
+
+// 연구원 화면: 열람 비밀번호가 맞을 때만 숨기지 않은 공지를 돌려줍니다.
+function viewNotices(pw) {
+  var key = PropertiesService.getScriptProperties().getProperty('NOTICE_KEY');
+  if (!key) return { ok: false, auth: false, error: '열람 비밀번호가 아직 설정되지 않았습니다. 관리자에게 문의해 주세요.' };
+  if (String(pw || '') !== key) {
+    Utilities.sleep(800);  // 비밀번호를 빠르게 대입해 보는 것을 늦춥니다.
+    return { ok: false, auth: false, error: '비밀번호가 맞지 않습니다.' };
+  }
+  return listNotices(false);
+}
+
+function setNoticeKey(value) {
+  value = String(value || '').trim();
+  if (value.length < 4) return { ok: false, error: '비밀번호는 4자 이상으로 정해 주세요.' };
+  PropertiesService.getScriptProperties().setProperty('NOTICE_KEY', value);
+  return { ok: true };
 }
 
 function listNotices(includeHidden) {

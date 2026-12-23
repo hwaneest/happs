@@ -1103,6 +1103,19 @@
     .nt-item.open .nt-body { display: block; }
     .nt-body a { color: var(--accent); }
     .nt-state { padding: 40px 10px; text-align: center; color: var(--muted); font-size: 14px; }
+    .nt-lock { max-width: 360px; margin: 10px auto 0; padding: 28px 24px; text-align: center; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; }
+    .nt-lock-icon { font-size: 30px; }
+    .nt-lock p { margin: 6px 0 14px; color: var(--muted); font-size: 14px; }
+    .nt-lock input[type=password] { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--bg); color: var(--text); font: inherit; font-size: 15px; }
+    .nt-lock input[type=password]:focus { outline: none; border-color: var(--accent); }
+    .nt-lock input.invalid { border-color: #e5484d; }
+    .nt-remember { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 2px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    .nt-lock button { width: 100%; margin-top: 10px; padding: 11px; border: 0; border-radius: 12px; background: var(--accent);
+      color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .nt-lock button:disabled { opacity: 0.6; cursor: progress; }
+    .nt-lock-err { min-height: 20px; margin-top: 8px; color: #e5484d; font-size: 13px; }
     /* ===== 독서 2027 (2027 추천 필독서 100권 필터) — 원본 디자인을 bk- 접두어로 옮김 ===== */
     .bk {
       --bk-surface:#ffffff;--bk-ink:#1e1e1e;--bk-ink2:#4a4845;--bk-mute:#86827c;--bk-rule:#e3e0da;--bk-chip:#efede8;--bk-gold:#b8893a;
@@ -1555,10 +1568,10 @@
                 <div class="app-icon" style="background:#e8f6ef;">📢</div>
                 <div>
                   <p class="app-name">일방향 공지 게시판</p>
-                  <div class="app-cat">연구원 공지사항</div>
+                  <div class="app-cat">공지사항</div>
                 </div>
               </div>
-              <p class="app-desc">연구원분들께 전하는 공지와 안내를 한곳에서 확인할 수 있습니다.</p>
+              <p class="app-desc">일방향 공지 및 안내를 한 곳에서 확인하실 수 있습니다.</p>
               <div class="app-action">
                 <span class="pill">열기</span>
                 <span class="card-views" data-card-views="notice">조회수 <strong>–</strong></span>
@@ -2131,15 +2144,24 @@
       <header class="app-header">
         <span class="nt-tag">NOTICE</span>
         <h1>일방향 공지 게시판</h1>
-        <p>연구원분들께 전하는 공지와 안내입니다. 제목을 누르면 내용이 펼쳐집니다.</p>
+        <p>제목을 누르면 내용이 펼쳐집니다.</p>
         <div class="views" data-views="notice">조회수 <strong>–</strong></div>
       </header>
 
-      <div class="nt-bar">
+      <form class="nt-lock" id="ntLock" hidden>
+        <div class="nt-lock-icon">🔒</div>
+        <p>공지를 보려면 비밀번호를 입력해 주세요.</p>
+        <input id="ntPw" type="password" placeholder="비밀번호" autocomplete="current-password" aria-label="공지 비밀번호" />
+        <label class="nt-remember"><input type="checkbox" id="ntRemember" checked /> 이 기기에서 기억하기</label>
+        <button type="submit" id="ntPwBtn">확인</button>
+        <div class="nt-lock-err" id="ntPwErr"></div>
+      </form>
+
+      <div class="nt-bar" id="ntBar" hidden>
         <input id="ntSearch" type="search" placeholder="제목·내용 검색" aria-label="공지 검색" />
         <button id="ntRefresh" type="button">새로고침</button>
       </div>
-      <div class="nt-list" id="ntList"><div class="nt-state">불러오는 중…</div></div>
+      <div class="nt-list" id="ntList"></div>
     </section>
 
     <!-- ============ 본부 워크샵 설문: 비밀번호 화면 ============ -->
@@ -2980,16 +3002,24 @@
     window.addEventListener('hashchange', route);
 
     /* ============ 일방향 공지 게시판 ============
-       공지는 Views.gs 웹앱(VIEWS_ENDPOINT)의 notices=1 로 받아 옵니다 (읽기 전용).
-       글쓰기·수정·삭제는 admin.html 의 '공지' 탭에서 합니다.
-       마지막으로 받은 목록은 이 브라우저에 저장해 두었다가, 다음에 열 때 먼저 보여 줍니다. */
-    const NT_CACHE = 'happs_notices_v1';
+       공지는 Views.gs 웹앱(VIEWS_ENDPOINT)에 열람 비밀번호와 함께 POST(action=viewNotices)로 받아 옵니다.
+       비밀번호 확인은 서버(스크립트 속성 NOTICE_KEY)에서만 하므로, 이 파일에는 비밀번호도 해시도 없습니다.
+       '이 기기에서 기억하기'를 켜면 입력한 비밀번호를 이 브라우저에만 저장합니다.
+       글쓰기·수정·삭제·비밀번호 변경은 admin.html 의 '공지' 탭에서 합니다. */
+    const NT_PW_KEY = 'happs_notice_pw';
     const NT_NEW_DAYS = 3;   // 올린 지 이 기간 안의 공지에 NEW 표시
     const ntList = document.getElementById('ntList');
     const ntSearch = document.getElementById('ntSearch');
+    const ntLock = document.getElementById('ntLock');
+    const ntBar = document.getElementById('ntBar');
+    const ntPw = document.getElementById('ntPw');
+    const ntPwErr = document.getElementById('ntPwErr');
+    const ntPwBtn = document.getElementById('ntPwBtn');
     let ntData = null;
     let ntOpenId = null;
     let ntLoading = false;
+    let ntPass = '';
+    try { ntPass = localStorage.getItem(NT_PW_KEY) || ''; } catch (e) {}
 
     const ntEsc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // 본문은 글자 그대로 보여 주고, http(s) 주소만 링크로 바꿉니다.
@@ -3022,43 +3052,69 @@
       }).join('');
     }
 
+    function ntShowLock(msg) {
+      ntData = null;
+      ntList.innerHTML = '';
+      ntBar.hidden = true;
+      ntLock.hidden = false;
+      ntPwErr.textContent = msg || '';
+      ntPw.classList.toggle('invalid', !!msg);
+      ntPw.value = '';
+      ntPw.focus();
+    }
+
     function ntOpen() {
-      if (!ntData) {
-        try { const c = JSON.parse(localStorage.getItem(NT_CACHE) || 'null'); if (Array.isArray(c)) ntData = c; } catch (e) {}
-        // 처음 열 때는 가장 위(고정 또는 최신) 공지를 펼쳐 둡니다.
-        if (ntData && ntData.length && ntOpenId === null) ntOpenId = ntData[0].id;
-        ntRender();
-      }
+      if (!ntPass) { ntShowLock(); return; }
       ntFetch();
     }
 
-    function ntFetch() {
-      if (ntLoading) return;
-      if (!VIEWS_ENDPOINT) { ntList.innerHTML = '<div class="nt-state">공지 서버가 설정되지 않았습니다.</div>'; return; }
+    async function ntRequest(pw) {
+      const res = await fetch(VIEWS_ENDPOINT, { method: 'POST', body: new URLSearchParams({ action: 'viewNotices', pw }) });
+      return res.json();
+    }
+
+    async function ntFetch() {
+      if (ntLoading || !ntPass) return;
       ntLoading = true;
-      const cb = 'ntcb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
-      const s = document.createElement('script');
-      const timer = setTimeout(() => done(null), 15000);
-      function done(res) {
-        clearTimeout(timer);
-        ntLoading = false;
-        try { delete window[cb]; } catch (e) {}
-        if (s.parentNode) s.parentNode.removeChild(s);
-        if (!res || !res.ok) {
-          if (!ntData) ntList.innerHTML = '<div class="nt-state">공지를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
-          else showToast('최신 공지를 불러오지 못해 저장된 목록을 보여 드립니다.');
-          return;
+      if (!ntData) { ntLock.hidden = true; ntList.innerHTML = '<div class="nt-state">불러오는 중…</div>'; }
+      try {
+        const res = await ntRequest(ntPass);
+        if (!res.ok) {
+          if (res.auth === false) {
+            // 비밀번호가 바뀌었거나 틀린 경우: 저장해 둔 값을 지우고 다시 묻습니다.
+            ntPass = '';
+            try { localStorage.removeItem(NT_PW_KEY); } catch (e) {}
+            ntShowLock(res.error);
+            return;
+          }
+          throw new Error(res.error);
         }
         ntData = res.notices || [];
         if (ntOpenId === null && ntData.length) ntOpenId = ntData[0].id;
-        try { localStorage.setItem(NT_CACHE, JSON.stringify(ntData)); } catch (e) {}
+        ntLock.hidden = true;
+        ntBar.hidden = false;
         ntRender();
+      } catch (err) {
+        if (!ntData) ntList.innerHTML = '<div class="nt-state">공지를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
+        else showToast('최신 공지를 불러오지 못했습니다.');
+      } finally {
+        ntLoading = false;
       }
-      window[cb] = done;
-      s.onerror = () => done(null);
-      s.src = VIEWS_ENDPOINT + '?notices=1&callback=' + cb;
-      document.body.appendChild(s);
     }
+
+    ntLock.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = ntPw.value.trim();
+      if (!pw) { ntPw.focus(); return; }
+      ntPwBtn.disabled = true;
+      ntPwErr.textContent = '';
+      ntPass = pw;
+      if (document.getElementById('ntRemember').checked) {
+        try { localStorage.setItem(NT_PW_KEY, pw); } catch (e) {}
+      }
+      await ntFetch();
+      ntPwBtn.disabled = false;
+    });
 
     ntList.addEventListener('click', (e) => {
       const btn = e.target.closest('.nt-sum');
