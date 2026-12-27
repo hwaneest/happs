@@ -12,8 +12,11 @@
    혼잡도 자료가 없는 노선·구간(9호선, 코레일 구간, 그 밖의 노선)은 이 값으로 '역 붐빔'을 보여 줍니다.
    신분당선은 이 자료에 없습니다.
 
-신분당선은 혼잡도·승하차 공개 자료가 모두 없어, 역 목록(NO_DATA_LINES)만 넣습니다.
-앱은 이 노선의 역에서 '자료 없음' 안내와 갈아탈 수 있는 노선을 보여 줍니다.
+3. 민자철도관리지원센터(KOTI) 승하차 통계정보 — 신분당선
+   신분당선은 위 두 자료에 없어, 국토교통부 산하 민자철도관리지원센터가 공개하는
+   역별 연간 승차·하차 합계를 하루 평균으로 나눠 넣습니다(역마다 'd': {'on', 'off'}).
+   시간대·요일·방향 구분은 없어, 앱은 '하루 평균 이용객'만 보여 줍니다.
+   https://cppr.koti.re.kr/site.do?command=stats
 
 새 자료가 나오면(분기·월마다) 아래 한 줄로 다시 만들고 커밋하면 됩니다.
 
@@ -96,11 +99,38 @@ ORDERS = {
            '서울대벤처타운', '관악산'],
 }
 
-# 공개 자료가 없어 역 이름만 넣는 노선 (앱의 SB_LINE_NAMES 와 키가 같아야 합니다)
+# 혼잡도·시간대별 승하차 자료가 없어 역 순서만 직접 두는 노선 (앱의 SB_LINE_NAMES 와 키가 같아야 합니다)
 NO_DATA_LINES = {
     'sbd': ['신사', '논현', '신논현', '강남', '양재', '양재시민의숲', '청계산입구', '판교', '정자', '미금',
             '동천', '수지구청', '성복', '상현', '광교중앙', '광교'],   # 신분당선
 }
+
+# 신분당선 하루 평균 승하차: 민자철도관리지원센터 구간(사업)별 자료를 합칩니다.
+KOTI_PAGE = 'https://cppr.koti.re.kr/site.do?command=stats'
+KOTI_DATA = 'https://cppr.koti.re.kr/site/stats-dashboard/data'
+KOTI_SBD = ['RID241201000004', 'RID241201000002', 'RID241201000003']   # 신사-강남, 강남-정자, 정자-광교
+
+
+def shinbundang_daily():
+    """(연도, {역이름: (하루 평균 승차, 하차)}) — 한 해 자료가 모두 있는 가장 최근 연도."""
+    import datetime
+    this = datetime.date.today().year
+    for year in (this - 1, this - 2):
+        out = {}
+        for rid in KOTI_SBD:
+            q = urllib.parse.urlencode({'railwyId': rid, 'year': year})
+            d = json.loads(fetch(f'{KOTI_DATA}?{q}', referer=KOTI_PAGE))
+            months = d.get('monthlyTraffic', {}).get('lineInList') or []
+            if d.get('result') != 'SUCCESS' or len(months) < 12 or not all(months):
+                break
+            for s in d['stationTrafficList']:
+                out[norm(s['stnNm'])] = (s['sumIn'], s['sumOut'])
+        else:
+            days = 366 if calendar.isleap(year) else 365
+            print(f'신분당선 승하차: {year}년, {len(out)}개 역 (민자철도관리지원센터)')
+            return year, {k: (round(i / days), round(o / days)) for k, (i, o) in out.items()}
+    sys.exit('신분당선 승하차 자료를 찾지 못했습니다. 민자철도관리지원센터 페이지 구조가 바뀌었는지 확인하세요.')
+
 
 DAY_SHEETS = {'평일': 'w', '토요일': 's', '일요일': 'h'}
 
@@ -237,14 +267,21 @@ def main():
                 return (0, seq.index(s['n']) if s['n'] in seq else 999, s['n'])
             return (1 if s.get('k') else 0, s.get('no', 9999), s['n'])
         out_lines[ln] = sorted(sts.values(), key=order)
+    sbd_year, sbd = shinbundang_daily()
     for ln, names in NO_DATA_LINES.items():
         out_lines[ln] = [{'n': n} for n in names]
+    for st in out_lines['sbd']:
+        if st['n'] in sbd:
+            st['d'] = {'on': sbd[st['n']][0], 'off': sbd[st['n']][1]}
+        else:
+            print('신분당선 승하차 자료에 없는 역:', st['n'])
 
     data = {
         'meta': {
             'congestion': f'{ymd[:4]}-{ymd[4:6]}-{ymd[6:]}',
             'boarding': f'{month[:4]}-{month[4:]}',
             'days': days,
+            'sbd': sbd_year,
             'slots': [s.split('~')[0] for s in slots],
         },
         'lines': out_lines,
