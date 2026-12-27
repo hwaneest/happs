@@ -1007,6 +1007,12 @@
     .sb-dir .desc { font-size: 13.5px; margin-top: 2px; word-break: keep-all; }
     .sb-dir .tip { font-size: 13px; color: var(--muted); margin-top: 8px; word-break: keep-all; }
     .sb-dir .tip b { color: var(--text); }
+    .sb-xfer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .sb-xfer button {
+      border: 1.5px solid var(--lc); background: var(--card); color: var(--lc); border-radius: 999px;
+      padding: 4px 12px; font: 700 13px/1.4 inherit; font-family: inherit; cursor: pointer;
+    }
+    .sb-xfer button:hover { background: var(--lc); color: #fff; }
     .lv-1 { --lvc: var(--lv1); --lvs: var(--lv1-soft); }
     .lv-2 { --lvc: var(--lv2); --lvs: var(--lv2-soft); }
     .lv-3 { --lvc: var(--lv3); --lvs: var(--lv3-soft); }
@@ -1323,7 +1329,7 @@
         <div class="section-title">Lifestyle <span class="cat-desc">일상에 쓸모 있는 생활 정보</span></div>
         <div class="app-grid">
             <a class="app available" href="#subway"
-               data-name="지하철 혼잡도 subway 지옥철 출근 퇴근 출퇴근 혼잡 사람 많은 역 서울 1호선 2호선 3호선 4호선 5호선 6호선 7호선 8호선 9호선 수인분당선 분당선 수인선 경의중앙선 공항철도 경춘선 경강선 우이신설선 신림선 교통 lifestyle">
+               data-name="지하철 혼잡도 subway 지옥철 출근 퇴근 출퇴근 혼잡 사람 많은 역 서울 1호선 2호선 3호선 4호선 5호선 6호선 7호선 8호선 9호선 수인분당선 분당선 수인선 경의중앙선 공항철도 경춘선 경강선 우이신설선 신림선 신분당선 교통 lifestyle">
               <div class="app-top">
                 <div class="app-icon" style="background:#e8f4ec;">🚇</div>
                 <div>
@@ -2490,7 +2496,7 @@
           <p class="sb-legend"><span><i class="on"></i>타는 사람</span><span><i class="off"></i>내리는 사람</span><span class="sb-legend-tip" id="sbBoardTip"></span></p>
         </div>
 
-        <div class="sb-card">
+        <div class="sb-card" id="sbRankCard">
           <div class="sb-card-head">
             <h2 id="sbRankTitle">이 시각 붐비는 역 · 한산한 역</h2>
             <div class="sb-seg" id="sbRankTabs">
@@ -2509,7 +2515,7 @@
           <summary>실시간 혼잡도는 볼 수 없나요?</summary>
           <p>공공데이터포털·서울 열린데이터광장에 무료로 열려 있는 지하철 자료는 <b>통계</b>(30분 단위 평균 혼잡도, 시간대별 승하차 인원)와 <b>실시간 열차 도착 정보</b>뿐입니다. 열차 칸의 실시간 혼잡도는 서울교통공사 ‘또타지하철’ 앱(2·3호선은 실시간, 나머지 호선은 통신 자료로 만든 예측)이나 지도 앱에서 볼 수 있지만, 누구나 쓸 수 있는 무료 공개 API로는 열려 있지 않습니다.</p>
           <p>그래서 이 앱은 <b>같은 요일·같은 시각의 평균</b>을 보여 줍니다. 출퇴근길처럼 매일 반복되는 혼잡은 잘 맞지만, 행사·폭우·파업·열차 지연 같은 그날의 일은 반영되지 않아요.</p>
-          <p><b>혼잡도 읽는 법</b> · 34%는 좌석이 모두 찬 정도, 100%는 한 칸 정원(160명)이 탄 정도입니다. 이 앱은 35% 미만을 ‘여유’, 70% 미만을 ‘보통’, 100% 미만을 ‘붐빔’, 그 이상을 ‘매우 혼잡’으로 나눕니다. 9호선, 코레일 구간(1·3·4호선 일부), 수인분당선·경의중앙선·공항철도·경춘선·경강선·우이신설선·신림선은 혼잡도 자료가 없어, 그 역을 오가는 사람 수가 전체 역 가운데 어느 정도인지로 ‘역 붐빔’을 대신 보여 줍니다.</p>
+          <p><b>혼잡도 읽는 법</b> · 34%는 좌석이 모두 찬 정도, 100%는 한 칸 정원(160명)이 탄 정도입니다. 이 앱은 35% 미만을 ‘여유’, 70% 미만을 ‘보통’, 100% 미만을 ‘붐빔’, 그 이상을 ‘매우 혼잡’으로 나눕니다. 9호선, 코레일 구간(1·3·4호선 일부), 수인분당선·경의중앙선·공항철도·경춘선·경강선·우이신설선·신림선은 혼잡도 자료가 없어, 그 역을 오가는 사람 수가 전체 역 가운데 어느 정도인지로 ‘역 붐빔’을 대신 보여 줍니다. 신분당선은 혼잡도와 승하차 인원이 모두 공개돼 있지 않아 역 목록과 갈아탈 수 있는 노선만 보여 드려요.</p>
         </details>
 
         <footer id="sbFooter"></footer>
@@ -5359,13 +5365,14 @@
     // 자료: data/subway.json (scripts/build-subway-data.py 로 만듭니다)
     //  - 1~8호선: 서울교통공사 30분 단위 평균 혼잡도 (평일·토·일, 방향별)
     //  - 1~9호선과 수인분당·경의중앙·공항철도·경춘·경강·우이신설·신림선: 서울시 시간대별 승하차 인원
-    //    (월 합계 ÷ 날짜 수 = 하루 평균). 신분당선은 공개 자료가 없어 빠져 있습니다.
+    //    (월 합계 ÷ 날짜 수 = 하루 평균).
+    //  - 신분당선: 공개 자료가 없어 역 이름만 있습니다. 화면에는 '자료 없음'과 갈아탈 수 있는 노선을 보여 줍니다.
     const SB_COLORS = {
       1: '#0052A4', 2: '#00A84D', 3: '#EF7C1C', 4: '#00A5DE', 5: '#996CAC', 6: '#CD7C2F', 7: '#747F00', 8: '#E6186C', 9: '#BDB092',
-      sb: '#F5A200', gj: '#77C4A3', ar: '#0090D2', gc: '#0C8E72', gg: '#003DA5', ui: '#B0CE18', sl: '#6789CA',
+      sb: '#F5A200', gj: '#77C4A3', ar: '#0090D2', gc: '#0C8E72', gg: '#003DA5', ui: '#B0CE18', sl: '#6789CA', sbd: '#D4003B',
     };
     // 1~9호선 밖의 노선 (키는 scripts/build-subway-data.py 의 CARD_LINES 와 같아야 합니다)
-    const SB_LINE_NAMES = { sb: '수인분당선', gj: '경의중앙선', ar: '공항철도', gc: '경춘선', gg: '경강선', ui: '우이신설선', sl: '신림선' };
+    const SB_LINE_NAMES = { sb: '수인분당선', gj: '경의중앙선', ar: '공항철도', gc: '경춘선', gg: '경강선', ui: '우이신설선', sl: '신림선', sbd: '신분당선' };
     const sbLineName = (ln) => SB_LINE_NAMES[ln] || ln + '호선';
     // 받침이 있으면 '은', 없으면 '는' (예: 경의중앙선은, 공항철도는)
     const sbTopic = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '은' : '는'; };
@@ -5474,6 +5481,12 @@
         if (b) { sb.slot = Number(b.dataset.slot); sb.outOfService = false; sbRender(); }
       };
       sbEl('sbChart').addEventListener('click', pickSlot);
+      sbEl('sbDirs').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-goline]');
+        if (!b) return;
+        sb.line = b.dataset.goline; sb.dir = '';   // sb.station 은 그대로 두어 같은 역을 엽니다
+        sbSave(); sbRender();
+      });
       sbEl('sbBoard').addEventListener('click', (e) => {
         const b = e.target.closest('[data-hour]');
         if (!b) return;
@@ -5541,7 +5554,8 @@
       sbEl('sbSlot').value = sb.slot;
 
       // 요약 카드
-      sbEl('sbTitle').textContent = `${st.n}${st.n.endsWith('역') ? '' : '역'} · ${SB_DAYS[sb.day]} ${slotLabel} 무렵`;
+      // 자료가 없는 역(신분당선)은 요일·시각이 의미가 없어 역 이름만 씁니다.
+      sbEl('sbTitle').textContent = `${st.n}${st.n.endsWith('역') ? '' : '역'}` + (st.c || st.on ? ` · ${SB_DAYS[sb.day]} ${slotLabel} 무렵` : '');
       const dirs = st.c ? Object.keys(st.c) : [];
       if (!dirs.includes(sb.dir)) sb.dir = dirs[0] || '';
       let html = '';
@@ -5570,16 +5584,30 @@
           <div class="to">역 붐빔 (${String(hour).padStart(2, '0')}시대, 요일 구분 없음)</div>
           <div class="lvrow"><span class="lv">${SB_LEVELS[lv].name}</span><span class="pct">${tot.toLocaleString('ko-KR')}명</span></div>
           <div class="desc">${SB_LEVELS[lv].b} · 타는 사람 ${st.on[hour].toLocaleString('ko-KR')}명, 내리는 사람 ${st.off[hour].toLocaleString('ko-KR')}명 (한 시간)</div></div>`;
+      } else {
+        // 자료가 없는 역(신분당선): 같은 이름의 역이 있는 다른 노선으로 갈아탈 수 있게 보여 줍니다.
+        sbEl('sbSrc').textContent = '';
+        const xfer = Object.keys(d.lines).filter((ln) => ln !== sb.line && d.lines[ln].some((s) => s.n === st.n && (s.c || s.on)));
+        html = `<div class="sb-dir">
+          <div class="to">${sbEsc(sbLineName(sb.line))}</div>
+          <div class="lvrow"><span class="lv">자료 없음</span></div>
+          <div class="desc">${sbEsc(sbLineName(sb.line))}${sbTopic(sbLineName(sb.line))} 혼잡도와 승하차 인원이 공개돼 있지 않아 붐비는 정도를 알려 드릴 수 없어요.</div>`
+          + (xfer.length
+            ? `<div class="tip">이 역에서 갈아탈 수 있는 노선의 붐빔은 볼 수 있어요.</div><div class="sb-xfer">`
+              + xfer.map((ln) => `<button type="button" data-goline="${ln}" style="--lc:${SB_COLORS[ln] || '#888'}">${sbEsc(sbLineName(ln))} ${sbEsc(st.n)}역</button>`).join('') + '</div>'
+            : '')
+          + '</div>';
       }
       sbEl('sbDirs').innerHTML = html;
       const notes = [];
       if (sb.outOfService) notes.push('지금은 운행 시간이 아니라 첫차 시간대를 보여 드려요.');
-      if (!dirs.length) notes.push(sb.line === '9'
+      const noData = !st.c && !st.on;
+      if (!dirs.length && !noData) notes.push(sb.line === '9'
         ? '9호선은 공개된 혼잡도 자료가 없어, 이 역을 오가는 사람 수로 붐비는 정도를 가늠합니다. 9호선 급행은 출근 시간에 특히 붐벼요.'
         : !sts.some((s) => s.c)
           ? `${sbLineName(sb.line)}${sbTopic(sbLineName(sb.line))} 공개된 혼잡도 자료가 없어, 이 역을 오가는 사람 수로 붐비는 정도를 가늠합니다.`
           : '이 역은 혼잡도 자료가 없는 구간이라, 역을 오가는 사람 수로 붐비는 정도를 가늠합니다.');
-      if (sb.day !== 'w' && !dirs.length) notes.push('승하차 자료는 한 달 평균이라 요일을 바꿔도 같은 값이에요.');
+      if (sb.day !== 'w' && !dirs.length && !noData) notes.push('승하차 자료는 한 달 평균이라 요일을 바꿔도 같은 값이에요.');
       sbEl('sbNote').hidden = !notes.length;
       sbEl('sbNote').textContent = notes.join(' ');
 
@@ -5648,6 +5676,7 @@
         });
       }
       rows.sort((a, b) => b.v - a.v);
+      sbEl('sbRankCard').hidden = !rows.length;   // 자료가 없는 노선(신분당선)은 순위를 숨깁니다
       const k = Math.min(5, Math.floor(rows.length / 2));
       const li = (r) => `<li><button type="button" data-st="${sbEsc(r.n)}"><span class="nm">${sbEsc(r.n)}</span><span class="val lv-${r.lv}">${r.t}</span></button></li>`;
       sbEl('sbRankHi').innerHTML = rows.slice(0, k).map(li).join('');
